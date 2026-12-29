@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:transparent;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id="c"></canvas>
+<script src="model.js"></script><script src="render.js"></script><script src="motion.js"></script><script src="coat.js"></script><script src="brain.js"></script>
+<script>
+'use strict';
+const app = m => webkit.messageHandlers.app.postMessage(m), canvas = document.getElementById('c'), r = new CatRenderer(canvas);
+let brain = null, rev = -1, busy = false, before = 0, drawn = 0; window.stats = { frames: 0, ms: 0 };
+async function frame(t) {
+  requestAnimationFrame(frame); if (busy) return;
+  if (brain && t - drawn < 1000 / brain.fps - 4) return; busy = true;
+  try {
+    const s = await app({ do: 'tick', x: brain ? brain.x : null, y: brain ? brain.y : null });
+    if (s.rev !== rev) { const cat = await app({ do: 'current' }); rev = s.rev; if (cat) { await wearCat(r, cat); const m = new CatMotion(r.mesh.rig); m.tailWidth = () => r.shape.tailWidth; brain ? brain.motion = m : brain = new Brain(m, s.x + 140, s.y + 60); } }
+    const px = Math.round(innerHeight * devicePixelRatio); if (canvas.height !== px) { canvas.width = Math.round(innerWidth * devicePixelRatio); canvas.height = px; }
+    if (brain) {
+      const t0 = performance.now(); brain.unit = innerHeight * r.scale; brain.mode = s.mode; const pose = brain.update((t - before) / 1000, s, s.bounds); r.yaw = brain.yaw; r.centre[1] = 0.98 - brain.hop; r.draw(pose); drawn = t; stats.frames++; stats.ms += performance.now() - t0;
+    }
+    before = t;
+  } catch (e) { console.error(e); window.lastError = String(e); } finally { busy = false; }
+}
+requestAnimationFrame(frame);
+</script>

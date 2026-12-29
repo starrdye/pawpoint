@@ -1,0 +1,4 @@
+build/
+dist/
+test-photos/
+.DS_Store
