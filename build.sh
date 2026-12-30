@@ -7,7 +7,7 @@ rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 T=$(mktemp -d); for a in arm64 x86_64; do swiftc -O -swift-version 5 -target "$a-apple-macosx14.0" Sources/*.swift -o "$T/$a" & done; wait
 lipo -create "$T/arm64" "$T/x86_64" -output "$APP/Contents/MacOS/Pawpoint"; rm -r "$T"
 cp -R web "$APP/Contents/Resources/web"; rm -f "$APP/Contents/Resources/web/test.html"
-mkdir "$APP/Contents/Resources/site"; cp site/index.html site/site.css site/site.js "$APP/Contents/Resources/site/"      # the guide
+mkdir "$APP/Contents/Resources/site"; cp site/index.html site/site.css site/site.js site/sample-fatcat.jpg site/sample-coat.png "$APP/Contents/Resources/site/"      # the guide
 cp icon/Pawpoint.icns "$APP/Contents/Resources/"      # drawn by icon/make.sh
 cat > "$APP/Contents/Info.plist" <<'P'
 <?xml version="1.0" encoding="UTF-8"?>
