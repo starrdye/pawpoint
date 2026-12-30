@@ -33,14 +33,14 @@ const PRESETS = (() => {
     if (t === 'nape') return mixC(cream, seal, smooth(Y + 0.30, Y + 0.44, p[1]) * smooth(0.12, 0.2, Math.abs(p[0])) * 0.96);
     return mixC(cream, seal, Math.max(tail(p), smooth(0.48, 0.16, p[1]) * (p[2] > -0.95 ? 1 : 0)) * 0.95); }; })();
   const list = [
-    { key: 'ginger', name: 'Ginger tabby', paint: tabby([226, 152, 84], [184, 98, 42], [248, 226, 196], 3), look: { eye: [0.80, 0.60, 0.20], nose: PINK } },
-    { key: 'silver', name: 'Silver tabby', paint: tabby([186, 186, 184], [78, 78, 82], [240, 238, 234], 8), look: { eye: [0.50, 0.70, 0.36], nose: [0.78, 0.47, 0.44] } },
-    { key: 'black', name: 'Black', paint: plain([46, 43, 48]), look: { eye: [0.86, 0.74, 0.22], nose: DARKNOSE, earIn: [0.40, 0.31, 0.33] } },
-    { key: 'white', name: 'White', paint: plain(WHITE, 5), look: { eye: [0.36, 0.64, 0.86], nose: PINK } },
-    { key: 'tuxedo', name: 'Tuxedo', paint: tuxedo, look: { eye: [0.62, 0.74, 0.30], nose: DARKNOSE, earIn: [0.55, 0.40, 0.42] } },
-    { key: 'calico', name: 'Calico', paint: calico, look: { eye: [0.72, 0.66, 0.26], nose: PINK } },
-    { key: 'siamese', name: 'Siamese', paint: siamese, look: { eye: [0.32, 0.60, 0.90], nose: DARKNOSE, earIn: [0.55, 0.42, 0.40] }, shape: { chub: 0.9, ears: 1.15, face: 0.95, tailWidth: 0.85 } },
-    { key: 'grey', name: 'British grey', paint: plain([126, 134, 146]), look: { eye: [0.88, 0.58, 0.18], nose: [0.42, 0.38, 0.43], fur: 0.07, earIn: [0.66, 0.55, 0.58] }, shape: { chub: 1.14, face: 1.08, ears: 0.82, tailWidth: 1.2 } },
+    { key: 'ginger', persona: 'easy', name: 'Ginger tabby', paint: tabby([226, 152, 84], [184, 98, 42], [248, 226, 196], 3), look: { eye: [0.80, 0.60, 0.20], nose: PINK } },
+    { key: 'silver', persona: 'playful', name: 'Silver tabby', paint: tabby([186, 186, 184], [78, 78, 82], [240, 238, 234], 8), look: { eye: [0.50, 0.70, 0.36], nose: [0.78, 0.47, 0.44] } },
+    { key: 'black', persona: 'hunter', name: 'Black', paint: plain([46, 43, 48]), look: { eye: [0.86, 0.74, 0.22], nose: DARKNOSE, earIn: [0.40, 0.31, 0.33] } },
+    { key: 'white', persona: 'shy', name: 'White', paint: plain(WHITE, 5), look: { eye: [0.36, 0.64, 0.86], nose: PINK } },
+    { key: 'tuxedo', persona: 'easy', name: 'Tuxedo', paint: tuxedo, look: { eye: [0.62, 0.74, 0.30], nose: DARKNOSE, earIn: [0.55, 0.40, 0.42] } },
+    { key: 'calico', persona: 'grumpy', name: 'Calico', paint: calico, look: { eye: [0.72, 0.66, 0.26], nose: PINK } },
+    { key: 'siamese', persona: 'clingy', name: 'Siamese', paint: siamese, look: { eye: [0.32, 0.60, 0.90], nose: DARKNOSE, earIn: [0.55, 0.42, 0.40] }, shape: { chub: 0.86, legs: 1.04, ears: 1.1, face: 0.97, tailWidth: 0.9 } },
+    { key: 'grey', persona: 'lazy', name: 'British grey', paint: plain([126, 134, 146]), look: { eye: [0.88, 0.58, 0.18], nose: [0.42, 0.38, 0.43], fur: 0.07, earIn: [0.66, 0.55, 0.58] }, shape: { chub: 1.4, legs: 0.95, face: 1.04, ears: 0.9, tailWidth: 1.15 } },
   ];
   return list.map(q => ({ ...q, shape: { ...DEFAULT_SHAPE, ...q.shape }, look: { fur: 0.055, earIn: [0.93, 0.68, 0.66], eye2: null, ...q.look },
     make() { const c = new Coat(); for (const t of Object.keys(TILES)) c.each(t, p => q.paint(p, t)); return c; } }));
