@@ -1,48 +1,179 @@
-# Pawpoint
+<p align="right"><strong>🌐 Language / 语言：</strong> <strong>English</strong> | <a href="README_zh.md">简体中文</a></p>
 
-A Mac menu-bar app: add 1–3 photos of your cat and get an animated 3D cat, with its markings, that follows your pointer. Or start from a ready-made cat.
+<div align="center">
+  <img src="./icon/icon.png" alt="Pawpoint app icon" width="148"/>
 
-- **To add photos:** choose "Make a cat from photos, or edit one…" from the cat icon in the menu bar, or open the app again while it is running.
-- **To send it to testers:** `./share.sh` makes `dist/Pawpoint-app.zip` (the app and a note on opening it) and `dist/Pawpoint-demo-page.zip`. With a "Developer ID Application" certificate on the Mac it signs the app, and with a saved login named `pawpoint` (`xcrun notarytool store-credentials pawpoint`) it also uploads the app to Apple to be checked, so it opens elsewhere without being blocked. Without them every tester has to click "Open Anyway" once. `./share.sh local` skips both.
-- **Guide:** the demo page doubles as the app's guide. It opens on the first start and later from "Guide" (使用指南) in the menu.
-- **Languages:** Chinese and English. It follows the Mac's (or browser's) own language, and uses English when that is neither. A choice made at the top of a window or in the menu is kept. The pages' words are in `web/lang.js`, the menu's in `Sources/Words.swift`; the English text is the key, so a changed English line needs its Chinese line changed too.
-- **To build the app:** `./build.sh`, then open `dist/Pawpoint.app`. Needs macOS 14+ and Xcode. No downloads or outside libraries.
-- **Keeps its distance:** the cat waits a little way from the pointer (Close, Normal or Far in the menu). Gentle movement nearby tempts it into a game: it creeps up, lifts a paw, swipes at the pointer, holds on if it catches it, then backs away. How often, how roughly and how long depends on its personality.
-- **Typing:** it sits at a small keyboard and presses a key when you do. The app sees only how many keys were pressed, never which.
-- **Touch:** the pointer is your hand. Bring it right up to the cat and it usually stays, though now and then it backs off, depending on its personality. Stroke its head and it closes its eyes, leans into you, purrs and gives hearts. Scratch its chin and it lifts its head and purrs loudest. Stroke its back and its other end goes up. Rub its belly and it may roll over for more, trap your hand and kick, or swat you. Keep going and it moves from one pose to another every few seconds: nuzzling, leaning, reaching up, treading, lying flat, or on its back in one of six ways. Touch a paw and it draws the paw back. Cats with less patience warn you first, with flat ears and a lashing tail. Its tail keeps out of reach, and teasing it for too long gets an answer. You can stroke a sleeping cat without waking it. Clicks still go to whatever is underneath.
-- **Sounds:** a purr that swells and fades with your hand, plus meows, hisses and paw taps, all made in code. Choose Off, Purring only (the default) or All sounds under Sounds in the menu.
-- **Personality:** Easy-going, Lazy, Shy, Playful, Clingy, Grumpy or Hunter, saved with each cat. It decides how often the cat follows, how fast and how far, how close it stays, how it answers clicks, scrolling, typing and stroking, how it carries itself and what it does when left alone. Set it in the maker window or under Personality in the menu.
-- **Build:** body roundness, leg length, face, ears and tail are read from the photos, and every one can be changed by hand. The range runs from slim to very bulky; past "round", the cheeks, head, neck and legs fill out with the body, the legs stand wider and the cat waddles. Leg thickness and head size cannot be read from a photo, so they are sliders only. All of it is ratios within one cat, because a photo has no scale: real size and weight cannot be read, so Size is a choice. Every cat keeps nearly the same head, legs and height, so they look like one family: the photo mostly decides how slim or fat the body is, other parts change only slightly, and Size varies by about 15% either way. It works best with the whole cat from the side, standing or sitting with its feet in view; sitting face-on works too. A lying or cropped cat gives only a guess from the head, and the maker window says so. It leans towards "average" when unsure.
-- **Energy:** build and size set how active the cat is within its personality. A light cat plays more, rests less, runs faster and springs higher; a heavy one lands harder, tires sooner and naps more. The Energy slider overrides it.
-- **Sleep:** left alone it lies down and sleeps for minutes, how long depends on its personality, whatever the pointer does. After that it wakes when you are about. Click it to wake it at once, or press and drag it somewhere else: it stays limp and asleep, held by the scruff or the hips. While it sleeps, a small clear window over its body takes the clicks meant for it; everywhere else clicks pass through as usual.
-- **What it reacts to:** pointer movement, clicks, dragging, scrolling, stroking and typing. For typing, macOS gives the app only a count of key presses, never which keys. No special permissions are needed.
-- **How it follows:** it notices the pointer has moved, gets up, turns and runs over at its own speed, then slows to a stop. Small pointer movements only turn its head, and clicks, scrolling or shaking never cut a run short. Pick Relaxed, Natural or Quick under Chasing speed in the menu.
-- **Calm changes:** every action flows out of the one before it, reactions quickly and everything else unhurried. It starts nothing new while you are busy moving the pointer, and sits for a while between performances.
-- **Light on the battery:** it draws at the screen's full rate only while something moves quickly, and 8 times a second when the cat is nearly still. Hidden, it draws nothing. In the Mac's Low Power Mode it never goes above 60 drawings a second.
-- **Photos:** analysed on the Mac by Apple's Vision framework. They are not uploaded or saved; only the finished cat is kept, in `~/Library/Application Support/Pawpoint`.
+  <h1>🐾 Pawpoint</h1>
 
-| File | What it does |
+  <p>
+    <strong>Your own cat, chasing your Mac cursor.</strong><br/>
+    Drop in 1–3 photos and get a tiny 3D lookalike cat — with its markings, build, and attitude — living right in your menu bar.
+  </p>
+
+  <p>
+    <img src="https://img.shields.io/badge/macOS-14%2B-2e2138?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+"/>
+    <img src="https://img.shields.io/badge/Swift-5%20%2B%20Vision-f2a0ae?style=flat-square&logo=swift&logoColor=2e2138" alt="Swift 5 + Vision"/>
+    <img src="https://img.shields.io/badge/WebGL%202-Zero%20Deps-ffd6de?style=flat-square" alt="WebGL 2 Zero Dependencies"/>
+    <img src="https://img.shields.io/badge/Privacy-100%25%20On--Device-a7e3c5?style=flat-square" alt="100% On-Device"/>
+    <img src="https://img.shields.io/badge/EN%20%7C%20中文-Bilingual-e6d9ff?style=flat-square" alt="Bilingual EN/ZH"/>
+  </p>
+
+  <p>
+    <a href="#in-action">In Action</a> ·
+    <a href="#what-it-does">Features</a> ·
+    <a href="#seven-personalities">Personalities</a> ·
+    <a href="#quick-start">Quick Start</a> ·
+    <a href="#privacy--battery">Privacy</a> ·
+    <a href="#project-map">Code Map</a>
+  </p>
+</div>
+
+---
+
+## 🎀 What is Pawpoint?
+
+Most desktop pets give you the same pixel cat everyone else has. **Pawpoint** builds *your* cat:
+
+- 📸 **Photo → 3D cat** — Apple’s on-device Vision framework detects your cat, reads its pose and build, and wraps its real coat markings onto a soft, layered-fur 3D model. Or start instantly from **8 ready-made cats**.
+- 🪶 **Zero bloat** — Native macOS menu-bar app, **no external libraries or downloads**, ~1.2 MB zipped, universal `arm64` + `x86_64`.
+- 🔒 **Zero permissions, stays offline** — No Accessibility prompt, no cloud uploads, no saved photos, no account.
+
+---
+
+## 🐱 In Action
+
+<div align="center">
+  <img src="./assets/actions.png" alt="Pawpoint cats chasing the cursor and typing at a tiny keyboard" width="100%"/>
+  <p><sub>Easy-going, Playful, Hunter, and Shy personalities stalking and swatting the pointer — plus typing along on a tiny keyboard.</sub></p>
+</div>
+
+---
+
+## ✨ What It Does
+
+### 🖱️ Pointer Play & Following
+- Keeps a cozy distance (*Close*, *Normal*, or *Far* in the menu) and turns its head for small pointer movements.
+- Gentle motion nearby tempts it into a game: it creeps up, lifts a paw, swipes at your cursor, holds on if it catches it, and backs away.
+- Choose **Relaxed**, **Natural**, or **Quick** chasing speed. Clicks, scrolling, and shaking never cut a run short.
+
+### 🤍 Petting & Touch Reactions
+Your pointer doubles as your hand — and **clicks still pass straight through** to whatever is underneath:
+- **Head** — closes its eyes, leans in, purrs, and floats little hearts.
+- **Chin** — tilts its head up and purrs loudest.
+- **Back** — up goes the other end.
+- **Belly** — might roll over for more, *trap your hand and bunny-kick*, or swat you.
+- **Paws & Tail** — pulls paws back when touched; teases at its tail earn a flat-eared warning and eventual answer.
+- Keeps switching poses every few seconds (nuzzling, reaching up, treading, lying flat, or rolling on its back in six ways). You can even stroke a sleeping cat without waking it.
+
+### ⌨️ Typing Companion
+Sits at its own miniature keyboard and taps a key whenever you type. macOS only gives Pawpoint the *count* of key presses — **never which keys**.
+
+### 🔊 Synthesized Purrs & Meows
+No audio recordings bundled. A purr that swells and fades with your hand, plus meows, hisses, and paw taps — all generated in code. Toggle **Off**, **Purring only** *(default)*, or **All sounds** from the menu bar.
+
+### 😴 Real Naps
+Left alone, it curls up and sleeps for minutes (longer for lazy cats). Click to wake it right away, or **press and drag** it somewhere else — it stays limp and asleep, carried by the scruff or hips. While asleep, only a tiny invisible click-catcher over its body responds; everywhere else passes right through.
+
+### 🎨 Photo Maker & Build Sliders
+Reads **body roundness, leg length, face width, ears, and tail** from 1–3 photos, with every trait tweakable by hand (plus a coat brush & colour picker to touch up unseen angles).
+- Past *round*, cheeks, neck, and legs fill out too — legs stand wider and the cat waddles.
+- Works best with **one clear face photo** + **one full side photo (feet & tail visible)**. Cropped or lying cats fall back to a head-based guess and lean toward *average* when unsure.
+- Build and size automatically shape **Energy** (light cats sprint and spring higher; heavy cats tire sooner and nap more), or override it with the Energy slider.
+
+---
+
+## 🐈 Seven Personalities
+
+Saved per cat — controls following, distance, reactions, touch patience, and idle habits:
+
+| Personality | Vibe |
 |---|---|
-| `Sources/Analyse.swift` | Finds the cat, its joints and its outline in a photo |
-| `Sources/App.swift` | Menu bar, desktop window, saved cats |
-| `web/model.js` | The cat's body and skeleton |
-| `web/render.js` | Fur, eyes, whiskers, shadow |
-| `web/motion.js` | The movement engine and its actions |
-| `web/sound.js` | The cat's voice and purr, made without recordings |
-| `web/persona.js` | The personalities, and how build and size change them |
-| `web/coat.js` | Moves the photo's colours onto the cat |
-| `web/build.js` | Reads the cat's build from its photos |
-| `web/brain.js` | Decides what the cat does |
+| **Easy-going** | Comes over when you move away, then gets on with being a cat. |
+| **Lazy** | Walks halfway, lies down, loves long naps, hard to wake. |
+| **Shy** | Watches from afar, bolts if rushed, warms up slowly. |
+| **Playful** | Races around, bats at the cursor, joins in with everything. |
+| **Clingy** | Never leaves your side, purrs quickly, complains when ignored. |
+| **Grumpy** | Walks over only when it feels like it; petting is at your own risk. |
+| **Hunter** | Low, slow stalk, butt wiggle, pounce, and hold on. |
+
+**8 ready-made presets included:** Ginger tabby · Silver tabby · Black · White · Tuxedo · Calico · Siamese · British grey.
+
+---
+
+## 🚀 Quick Start
+
+**Requirements:** macOS 14+ (Sonoma or later) and Xcode Command Line Tools. No downloads or third-party packages.
+
+```bash
+# Build dist/Pawpoint.app (universal arm64 + x86_64)
+./build.sh
+open dist/Pawpoint.app
+
+# Bundle the standalone interactive demo / guide page
+./site.sh
+open dist/site/index.html
+```
+
+- **Add your own cat:** Click the cat icon in the menu bar → *"Make a cat from photos, or edit one…"* (or open Pawpoint again while it’s running).
+- **In-app guide:** The interactive demo page opens on first launch and anytime from **Guide (使用指南)** in the menu bar.
+- **Languages:** Follows your Mac’s language (**English** or **中文**, defaulting to English otherwise), switchable live in the window or menu bar.
+
+### Sharing with Testers
+
+```bash
+# Local unsigned tester zips (dist/Pawpoint-app.zip + dist/Pawpoint-demo-page.zip)
+./share.sh local
+
+# Signed & Apple-notarized zips (requires Developer ID cert + keychain profile "pawpoint")
+xcrun notarytool store-credentials pawpoint
+./share.sh
+```
+
+Without a Developer ID certificate and notarization, macOS Gatekeeper asks testers to click *"Open Anyway"* once on first launch (`site/how-to-open.txt` is automatically included in the zip).
+
+---
+
+## 🔒 Privacy & Battery
+
+- **On-device photos:** Analysed locally with Apple’s Vision framework. Original photos are never uploaded or saved — only the finished cat JSON is stored in `~/Library/Application Support/Pawpoint`.
+- **No keylogging:** Uses `CGEventSource.counterForEventType` for total press count only; never sees which keys you press.
+- **No special permissions:** Mouse, scroll, and click reactions work out of the box without Accessibility or Input Monitoring prompts.
+- **Battery friendly:** Draws at full refresh rate only during fast motion, drops to **8 fps** when nearly still, stops drawing completely when hidden, and caps at **60 fps** in Low Power Mode.
+
+---
+
+## 🗺️ Project Map
+
+| Path | What it does |
+|---|---|
+| `Sources/Analyse.swift` | On-device Vision cat detection, body pose, and foreground mask |
+| `Sources/App.swift` | Menu bar, transparent desktop window, nap click-catcher, saved cats |
+| `Sources/Web.swift` | WebKit bridge & full-refresh-rate setup |
+| `Sources/Words.swift` | Menu bar strings (`en` / `zh` — English is the key) |
+| `web/model.js` | Procedural 3D cat body and skeleton |
+| `web/render.js` | WebGL 2 layered fur-shell shader, eyes, whiskers, and shadow |
+| `web/motion.js` | Skeletal movement engine and desktop poses |
+| `web/sound.js` | Procedural WebAudio purr, meow, hiss, and paw taps |
+| `web/persona.js` | Seven personalities and build/size energy modifiers |
+| `web/coat.js` · `web/build.js` | Photo colour mapping & body-proportion inference |
+| `web/brain.js` | Autonomous behavior, play, sleep, and stroking logic |
 | `web/presets.js` | Eight ready-made cats |
-| `web/studio.*` | The photo and adjustment screen |
-| `site/`, `site.sh` | The demo page. `./site.sh` gathers it into `dist/site`, which opens straight from the file or can be hosted anywhere |
+| `web/studio.*` · `web/lang.js` | Photo maker UI, coat painter, and bilingual string table |
+| `site/` · `site.sh` | Playable web demo & in-app guide (bundled into `dist/site`) |
+| `icon/draw.js` · `icon/make.sh` | Generates `icon/Pawpoint.icns` from the British grey (omits sizes < 64 px to avoid macOS’s grey tile) |
 
-The cat design, movements and code were written for this project. No art, animation or code from Cat Cursor, Purrsor or Meow Cursor is included.
+<details>
+<summary><b>Known limits & technical notes</b></summary>
 
-Drawing at 120 Hz uses a WebKit setting that Apple does not document (`drawAtFullRefreshRate` in `Sources/Web.swift`). Without it the cat runs at 60, and an App Store version could not use it.
+- **Scope:** Cats only; macOS 14+ only (no Windows version).
+- **Photo guesses:** One unseen side is mirrored; bodies missing from every photo are guessed; long fur reads slightly rounder; round cats sitting face-on or lying down often read as *average* (adjust with the *Slim to bulky* slider).
+- **120 Hz note:** Full refresh-rate drawing uses an undocumented WebKit preference (`drawAtFullRefreshRate` in `Sources/Web.swift`). Without it the cat runs at 60 Hz — a Mac App Store build would need to omit it.
+- **Distribution:** Unsigned local builds trigger Gatekeeper once on other Macs until signed and notarized with `./share.sh`.
+- **Original work:** The cat design, movements, and code were written for this project — no art, animation, or code from Cat Cursor, Purrsor, or Meow Cursor is included.
 
-Known limits: cats only; Mac only; one unseen side is mirrored; a body not shown in any photo is guessed; long fur reads as a rounder body; a round cat sitting face-on or lying down is often read as average, so check the "Slim to bulky" slider; not signed for sharing with other people.
+</details>
 
-## Icon
-
-`icon/draw.js` draws the app icon from the British grey, and `icon/make.sh` packs it into `icon/Pawpoint.icns`, which `build.sh` puts in the app. Run `make.sh` only when the icon changes. It leaves out sizes below 64 pixels because macOS puts a grey tile round them.
+<div align="center">
+  <br/>
+  <sub>Made with Swift, Vision, WebGL 2, and a little bit of cat attitude 🐾</sub>
+</div>
