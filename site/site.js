@@ -142,12 +142,44 @@ function acting(dt) {
   actor.step(dt, { ...p, scroll: 0, keys: 0 }, { x: v.w * 0.06, y: v.h * 0.1, w: v.w * 0.88, h: v.h * 0.82 }); if (!v.over) { const k = 1 - Math.exp(-dt * 0.9); b.x += (v.w * 0.5 - b.x) * k; b.y += (v.h * 0.78 - b.y) * k; } actor.paint();
 }
 
-// ---------- Its build ----------
-const BUILDS = [['Slim', { chub: 0.8, tailWidth: 0.85 }], ['Lean', { chub: 0.9, tailWidth: 0.92 }], ['Average', {}], ['Round', { chub: 1.28, face: 1.03, tailWidth: 1.08 }], ['Chonky', { chub: 1.75, face: 1.05, legs: 0.95, tailWidth: 1.16 }]]; let shown = -1, turner = null;
+// ---------- Its build (real CC0 Fat Cat generated coat + Vision-read build!) ----------
+const SAMPLE_CAT = {
+  key: 'fatcat-cc0',
+  shape: { ...DEFAULT_SHAPE, chub: 1.8, ears: 1.01, tailWidth: 0.86 },
+  look: { fur: 0.055, eye: [0.921, 0.783, 0.520], eye2: null, nose: [0.870, 0.726, 0.730], earIn: [0.946, 0.750, 0.649], whisker: [1, 1, 1], line: [0.20, 0.14, 0.14] },
+  coat: null, ready: false,
+};
+(function loadSampleCoat() {
+  const im = new Image();
+  im.onload = () => {
+    const c = document.createElement('canvas'); c.width = ATLAS_W; c.height = ATLAS_H;
+    const cx = c.getContext('2d'); cx.drawImage(im, 0, 0, ATLAS_W, ATLAS_H);
+    SAMPLE_CAT.coat = cx.getImageData(0, 0, ATLAS_W, ATLAS_H).data; SAMPLE_CAT.ready = true; shown = -1;
+  };
+  im.src = 'sample-coat.png';
+})();
+function wearSample(shape, tag) {
+  if (!SAMPLE_CAT.ready) { closet.wear('grey', shape, tag); return; }
+  const id = 'sample-' + tag, r = closet.r; if (closet.worn === id) return;
+  if (!closet.has[id]) {
+    const gl = r.gl, base = closet.has['sample-base']; r.body = r.hair = null; r.setShape(shape);
+    let coat = base && base.tex, look = base && base.look;
+    if (!base) {
+      coat = r.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, coat);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      r.setCoat(SAMPLE_CAT.coat); look = { ...closet.look, ...SAMPLE_CAT.look };
+      closet.has['sample-base'] = { tex: coat, look };
+    }
+    closet.has[id] = { body: r.body, hair: r.hair, hairCount: r.hairCount, indexType: r.indexType, mesh: r.mesh, shape: r.shape, tex: coat, look };
+  }
+  Object.assign(r, closet.has[id]); closet.worn = id;
+}
+const BUILDS = [['Slim', { chub: 0.8, tailWidth: 0.82 }], ['Lean', { chub: 0.92, tailWidth: 0.84 }], ['Average', { chub: 1.05, tailWidth: 0.86 }], ['Round', { chub: 1.32, face: 1.02, tailWidth: 0.88 }], ['Chonky', { chub: 1.8, ears: 1.01, tailWidth: 0.86 }]]; let shown = -1, turner = null;
 function showing(dt) {
   const c = $('made'), i = +$('chonk').value, b = c.getBoundingClientRect(), u = Math.min(98, b.width / 3.7); fit(c, b.width, b.height); turner ??= { g: c.getContext('2d'), yaw: 0.4 };
-  if (i !== shown) { shown = i; put($('buildName'), () => T(BUILDS[i][0]).toLowerCase()); tag($('chonk'), 'aria-valuetext', BUILDS[i][0]); const old = turner.motion; turner.motion = new CatMotion(closet.rig('grey', { ...DEFAULT_SHAPE, ...BUILDS[i][1] }, i)); if (old) turner.motion.land(0.9); turner.motion.restart('stand'); }
-  turner.t = (turner.t || 0) + dt * (CALM ? 0 : 0.5); turner.yaw = 0.35 + 1.75 * Math.sin(turner.t); turner.motion.set('stand'); const pose = turner.motion.update(dt, { speed: 0, look: [0, 0.05] }), g = turner.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); closet.wear('grey', { ...DEFAULT_SHAPE, ...BUILDS[i][1] }, i); closet.draw(g, pose, turner.yaw, 0, b.width / 2, b.height * 0.86, u);
+  const sh = { ...DEFAULT_SHAPE, ...BUILDS[i][1] };
+  if (i !== shown) { shown = i; put($('buildName'), () => T(BUILDS[i][0]).toLowerCase()); tag($('chonk'), 'aria-valuetext', BUILDS[i][0]); const old = turner.motion; wearSample(sh, i); turner.motion = new CatMotion(closet.r.mesh.rig); if (old) turner.motion.land(0.9); turner.motion.restart('stand'); }
+  turner.t = (turner.t || 0) + dt * (CALM ? 0 : 0.5); turner.yaw = 0.35 + 1.75 * Math.sin(turner.t); turner.motion.set('stand'); const pose = turner.motion.update(dt, { speed: 0, look: [0, 0.05] }), g = turner.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); wearSample(sh, i); closet.draw(g, pose, turner.yaw, 0, b.width / 2, b.height * 0.86, u);
 }
 
 // ---------- The bird ----------
