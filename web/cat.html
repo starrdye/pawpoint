@@ -1,21 +1,46 @@
-<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:transparent;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id="c"></canvas>
-<script src="model.js"></script><script src="render.js"></script><script src="motion.js"></script><script src="coat.js"></script><script src="brain.js"></script>
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:transparent;overflow:hidden}canvas{position:absolute;left:0;top:0;will-change:transform;pointer-events:none}</style><canvas id="c"></canvas><canvas id="s"></canvas>
+<script src="model.js"></script><script src="render.js"></script><script src="motion.js"></script><script src="persona.js"></script><script src="coat.js"></script><script src="sound.js"></script><script src="brain.js"></script>
 <script>
 'use strict';
-const app = m => webkit.messageHandlers.app.postMessage(m), canvas = document.getElementById('c'), r = new CatRenderer(canvas);
-let brain = null, rev = -1, busy = false, before = 0, drawn = 0; window.stats = { frames: 0, ms: 0 };
-async function frame(t) {
-  requestAnimationFrame(frame); if (busy) return;
-  if (brain && t - drawn < 1000 / brain.fps - 4) return; busy = true;
-  try {
-    const s = await app({ do: 'tick', x: brain ? brain.x : null, y: brain ? brain.y : null });
-    if (s.rev !== rev) { const cat = await app({ do: 'current' }); rev = s.rev; if (cat) { await wearCat(r, cat); const m = new CatMotion(r.mesh.rig); m.tailWidth = () => r.shape.tailWidth; brain ? brain.motion = m : brain = new Brain(m, s.x + 140, s.y + 60); } }
-    const px = Math.round(innerHeight * devicePixelRatio); if (canvas.height !== px) { canvas.width = Math.round(innerWidth * devicePixelRatio); canvas.height = px; }
-    if (brain) {
-      const t0 = performance.now(); brain.unit = innerHeight * r.scale; brain.mode = s.mode; const pose = brain.update((t - before) / 1000, s, s.bounds); r.yaw = brain.yaw; r.centre[1] = 0.98 - brain.hop; r.draw(pose); drawn = t; stats.frames++; stats.ms += performance.now() - t0;
-    }
-    before = t;
-  } catch (e) { console.error(e); window.lastError = String(e); } finally { busy = false; }
+const app = m => webkit.messageHandlers.app.postMessage(m), canvas = document.getElementById('c'), fx = document.getElementById('s'), g = fx.getContext('2d'), r = new CatRenderer(canvas), sparks = new Sparks(), sound = new CatSound(); desktopLook(r);
+const TALL = 1.22, MID = 0.98 + (TALL - 1.12) / 0.6 / Math.cos(r.tilt);      // the drawing's height, with room for high jumps, and which height of the cat is at its middle
+let brain = null, setup = { rev: -1 }, drawn = 0, clean = true; const m = { x: 0, y: 0, down: false, right: false, scroll: 0, keys: 0 };
+// Called by the app at every screen refresh
+// A click may be over before the next drawing, so a pressed button counts as pressed until the cat has seen it.
+let pressed = 0; const settle = () => { m.down = !!(pressed & 1); m.right = !!(pressed & 2); };
+function input(x, y, buttons, scroll, keys) { m.x = x; m.y = y; pressed = buttons; m.down ||= !!(buttons & 1); m.right ||= !!(buttons & 2); if (m.met) settle(); m.met = false; m.scroll += scroll; m.keys += keys; m.ready = true; if (nap && rate < 40 && (!(brain && brain.asleep) || m.down || m.right || brain.grip)) { clearTimeout(nap); nap = 0; requestAnimationFrame(frame); } }
+let nap = 0, rate = 0, hold = 0;
+// Sleeps between drawings to save battery, waking just before the screen refresh that should show the next one, so drawings stay evenly spaced. Input wakes a resting cat at once.
+function next() { const f = window.fixed || (brain && m.ready ? Math.min(brain.fps, setup.low ? 60 : 999) : 999);      // Low Power Mode: at most 60 drawings a second
+  rate = f; hold = f > 100 ? 0 : 1000 / f - 3; if (f > 100) requestAnimationFrame(frame); else nap = setTimeout(() => { nap = 0; requestAnimationFrame(frame); }, Math.max(1, 1000 / f - 6)); }
+function shifted(dx, dy) { if (brain) brain.shift(dx, dy); }
+async function refresh() {
+  const s = await app({ do: 'setup' }), cat = s.rev !== setup.rev ? await app({ do: 'current' }) : null; if (cat) await wearCat(r, cat);
+  if (cat) { const k = new CatMotion(r.mesh.rig), w = r.shape.tailWidth; k.tailWidth = () => w; if (brain) { brain.motion = k; if (brain.asleep) brain.wake('stretch', true); } else brain = new Brain(k, m.x - 120, m.y + 60, s.persona); }
+  const was = setup.rev >= 0; setup = s; if (!brain) return; const S = s.size, W = S * 1.5, D = devicePixelRatio >= 2 ? Math.min(devicePixelRatio, 3) : devicePixelRatio * 1.5;      // a sharp screen needs no more than its own pixels; others get a larger drawing, for smooth edges
+  const h = heft(r.shape, S), e = s.energy ?? natural(r.shape, S); brain.setPersona(s.persona, h, e); brain.mode = s.mode; brain.pace = s.pace; brain.room = s.room || 1; brain.unit = S * r.scale; const loud = sound.on, soft = sound.purrs; sound.on = s.sounds === 'all'; sound.purrs = s.sounds !== 'off'; sound.pitch = { playful: 1.12, shy: 1.18, lazy: 0.86, grumpy: 0.8, clingy: 1.06 }[s.persona] || 1; sound.pitch *= Math.pow(210 / S, 0.35) * (1 - 0.08 * h); if (was) { if (sound.on && !loud) sound.play('meow'); else if (sound.purrs && !soft) sound.purring(0.9); }      // so you hear it when you turn it on
+  for (const [c, w, h, d] of [[canvas, W, S * TALL, D], [fx, S * 1.8, S * 1.8, devicePixelRatio]]) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.width = w + 'px'; c.style.height = h + 'px'; }
+  r.scale = 0.30 / TALL; brain.unit = S * 0.30;
 }
-requestAnimationFrame(frame);
+let q = null, placed = ''; fx.style.display = 'none';      // q: measurements, kept only once a self-test has asked for them
+function frame(t) {
+  if (rate >= 40 && t - drawn < hold) return requestAnimationFrame(frame);      // woke one refresh early
+  if (!brain || !m.ready) { drawn = t; return next(); }
+  // After a pause between drawings, catch up in small steps
+  const t0 = performance.now(), gone = Math.min((t - drawn) / 1000, 0.15), steps = Math.max(1, Math.ceil(gone / 0.034)); let pose; for (let i = 0; i < steps; i++) { pose = brain.update(gone / steps, m, { x: 0, y: 0, w: innerWidth, h: innerHeight }); m.scroll = 0; m.keys = 0; } const again = m.down !== !!(pressed & 1) || m.right !== !!(pressed & 2); settle(); m.met = true; bed();
+  for (const n of brain.noises.splice(0)) sound.play(n); sound.purring(brain.purring);
+  const S = setup.size, H = S * TALL, W = S * 1.5, u = brain.unit; r.yaw = brain.drawYaw; r.centre[1] = MID - brain.hop / 2; r.draw(pose);
+  const foot = H / 2 + MID * Math.cos(r.tilt) * u, place = `translate3d(${(brain.x - W / 2).toFixed(2)}px,${(brain.y - foot - brain.hop / 2 * Math.cos(r.tilt) * u).toFixed(2)}px,0)`; if (place !== placed) canvas.style.transform = placed = place;
+  sparks.update((t - drawn) / 1000, brain); const F = S * 1.8; if (sparks.list.length || !clean) { if (clean) fx.style.display = ''; const ox = brain.x - F / 2, oy = brain.y - F * 0.72, d = devicePixelRatio; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, fx.width, fx.height); sparks.draw(g, ox, oy, d); fx.style.transform = `translate3d(${ox}px,${oy}px,0)`; clean = !sparks.list.length; if (clean) fx.style.display = 'none'; }
+  if (q) measure(t, t0); drawn = t; if (again) requestAnimationFrame(frame); else next();
+}
+/** Tells the app where the cat is asleep, so that a click or a drag on it stays on the cat and does not reach the window underneath. */
+let spot = ''; function bed() { const s = !brain.asleep ? '' : brain.tow ? 'held' : brain.outline().map(v => Math.round(v / 3) * 3).join(); if (s === spot) return; spot = s; app({ do: 'asleep', held: s === 'held', box: s && s !== 'held' ? s.split(',').map(Number) : null }); }
+function measure(t, t0) {
+  q.frames++; q.cost += performance.now() - t0; q.gaps.push(t - drawn); q.states[brain.rolling ? 'roll' : r && brain.motion.paddle > 0.5 ? 'paddle' : brain.motion.hold > 0.5 ? 'drag' : brain.motion.taps.length ? 'tap' : brain.motion.type.on > 0.3 ? 'typing' : brain.play ? 'game:' + brain.play.step : brain.moving ? 'run' : brain.state] = 1;
+  const a = brain.spot(); q.lag.push(Math.hypot(a[0] - brain.x, a[1] - brain.y));
+}
+/** Measurements for the self-test. */
+function report() { q ??= { frames: 0, gaps: [], cost: 0, lag: [], states: {} }; const s = [...q.gaps].sort((a, b) => a - b), n = s.length || 1, o = `fps ${q.frames} | typical frame ${(s[n >> 1] || 0).toFixed(1)} ms, slowest 1% ${(s[Math.floor(n * 0.99)] || 0).toFixed(1)} ms | work ${(q.cost / n).toFixed(2)} ms | distance from its place: average ${(q.lag.reduce((a, b) => a + b, 0) / n).toFixed(0)} px, worst ${Math.max(0, ...q.lag).toFixed(0)} px | ${Object.keys(q.states).join(',')}${sound.on ? ` | sounds ${sound.played} (${sound.ctx?.state})` : ''}${brain.contact ? ` | stroking ${brain.at}` : ''}${brain.motion.dodge.hold > 0 ? ' | tail dodging' : ''}`; Object.assign(q, { frames: 0, gaps: [], cost: 0, lag: [], states: {} }); return o; }
+addEventListener('resize', refresh); refresh(); requestAnimationFrame(frame);
 </script>
