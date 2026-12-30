@@ -173,9 +173,9 @@ function makeCoat(photos, rig, opts = {}) {
   const J = F.joints, hx = 0, hy = HEAD[1], look = {};
 
   // ---------- Face ----------
-  const E = opts.shape?.ears || 1, pairs = [], add = (n, m, w = 1) => { if (J[n]) pairs.push({ from: m, to: J[n], w }); };
+  const E = opts.shape?.ears || 1, X = rig.earX, pairs = [], add = (n, m, w = 1) => { if (J[n]) pairs.push({ from: m, to: J[n], w }); };
   add('left_eye', [0.205, hy + 0.005], 3); add('right_eye', [-0.205, hy + 0.005], 3); add('nose', [0, hy - 0.15], 3);
-  for (const [s, m] of [['left', 1], ['right', -1]]) { add(s + '_ear_top', [m * (0.275 + 0.13 * E), hy + 0.24 + 0.42 * E]); add(s + '_ear_middle', [m * (0.275 + 0.07 * E), hy + 0.25 + 0.21 * E]); add(s + '_ear_bottom', [m * 0.285, hy + 0.27], 0.7); }
+  for (const [s, m] of [['left', 1], ['right', -1]]) { add(s + '_ear_top', [m * (X + 0.13 * E), hy + 0.24 + 0.42 * E]); add(s + '_ear_middle', [m * (X + 0.07 * E), hy + 0.25 + 0.21 * E]); add(s + '_ear_bottom', [m * (X + 0.01), hy + 0.27], 0.7); }
   add('neck', [0, hy - 0.47], 0.4);
   const ex = [(J.left_eye[0] - J.right_eye[0]), (J.left_eye[1] - J.right_eye[1])], el = Math.hypot(...ex), eu = ex.map(v => v / el);
   if (F.hasMask) for (const [n, s] of [['left_eye', 1], ['right_eye', -1]]) { let r = 0; while (r < el * 1.1 && F.inside(J[n][0] + eu[0] * s * r, J[n][1] + eu[1] * s * r)) r++; if (r > el * 0.12) pairs.push({ from: [s * 0.50 * (opts.shape?.face || 1), hy - 0.02], to: [J[n][0] + eu[0] * s * (r - 3), J[n][1] + eu[1] * s * (r - 3)], w: 0.6 }); }

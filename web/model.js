@@ -34,8 +34,8 @@ function restSkeleton(shape) {
   return {
     legDrop, tail, stance: wide, girth: waist(s.chub), big, spread: 0.27 * big, sag: 0.16 * (Math.min(s.chub, 1.3) - 1) + 0.055 * big, headSize: s.head * (1 + 0.05 * clamp((s.chub - 1) / 0.3) + 0.15 * big),      // legs stand further apart under a wide body
     hips: [0, 0.86, -0.5], spine: [0, 0.88, -0.15], chest: [0, 0.9, 0.2], neck: [0, 1.02, 0.48],
-    head: [0, 1.28, 0.70], earL: [0.27, 1.84, 0.80], earR: [-0.27, 1.84, 0.80],
-    legs: [leg(0.19 * wide, front), leg(-0.19 * wide, front), leg(0.21 * wide, hind), leg(-0.21 * wide, hind)],
+    head: [0, 1.28, 0.70], earL: [0.27 + 0.035 * big, 1.84, 0.80], earR: [-0.27 - 0.035 * big, 1.84, 0.80],
+    earX: 0.275 + 0.035 * big, legs: [leg(0.19 * wide, front), leg(-0.19 * wide, front), leg(0.21 * wide, hind), leg(-0.21 * wide, hind)],
   };
 }
 
@@ -44,7 +44,7 @@ const bulk = c => clamp((c - 1.3) / 0.5);
 /** Radius of the belly. Weight goes on around the middle first, and comes off there first. */
 const waist = c => 0.345 * Math.pow(Math.min(c, 1.3), c > 1 ? 1.22 : 1.35) + 0.10 * bulk(c);
 function shapes(s, rig) {
-  const P = [], big = bulk(s.chub), m1 = Math.min(s.chub, 1.3), c = Math.pow(m1, 0.88) + 0.26 * big, w = rig.girth, sag = 0.16 * Math.max(0, m1 - 1) + 0.055 * big, thin = (Math.pow(m1, 0.62) + 0.46 * big) * s.limbs, paw = 1 + (thin - 1) * 0.55, sx = rig.spread, h = HEAD, e = s.ears, jowl = 0.10 * clamp((s.chub - 1) / 0.3) + 0.22 * big;
+  const P = [], big = bulk(s.chub), m1 = Math.min(s.chub, 1.3), c = Math.pow(m1, 0.88) + 0.26 * big, w = rig.girth, sag = 0.16 * Math.max(0, m1 - 1) + 0.055 * big, thin = (Math.pow(m1, 0.62) + 0.46 * big) * s.limbs, paw = 1 + (thin - 1) * 0.55, sx = rig.spread, h = HEAD, e = s.ears, plump = clamp((s.chub - 1) / 0.3), jowl = 0.07 * plump + 0.18 * big;
   const cap = (a, b, ra, rb, bone, k = 0.1) => P.push({ a, b, ra, rb, bone, k });
   // A bulky body is several rounds side by side, so it grows wider than it grows tall
   for (const m of sx > 0.004 ? [1, -1, 0] : [0]) {
@@ -53,11 +53,11 @@ function shapes(s, rig) {
     cap([m * sx * 0.7, 0.87, 0.10], [m * sx * 0.45, 0.90, 0.38], 0.34 * c, 0.32 * c, BONE.chest, 0.12);
   }
   cap([0, 1.0, 0.44], [0, 1.28, 0.68], 0.26 * c, 0.27 * Math.min(1, 0.5 + 0.5 * c) + 0.05 * big, BONE.neck, 0.14);
-  P.push({ ell: h, r: [0.49 * s.face, 0.415, 0.41], bone: BONE.head, k: 0.07 });
+  P.push({ ell: h, r: [0.49 * s.face + 0.02 * plump + 0.042 * big, 0.415 + 0.03 * big, 0.41], bone: BONE.head, k: 0.07 });      // weight rounds out the whole head, not only the cheeks
   for (const m of [1, -1]) {
-    cap([m * (0.22 * s.face + jowl * 0.42), h[1] - 0.12 - jowl * 0.12, h[2] + 0.12 - jowl * 0.3], [m * (0.22 * s.face + jowl * 0.42), h[1] - 0.13 - jowl * 0.12, h[2] + 0.14 - jowl * 0.3], 0.235 + jowl * 0.14, 0.235 + jowl * 0.14, BONE.head, 0.09);      // cheeks, which fill out with weight
+    cap([m * (0.22 * s.face + jowl * 0.42), h[1] - 0.12 + jowl * 0.02, h[2] + 0.12 - jowl * 0.35], [m * (0.22 * s.face + jowl * 0.42), h[1] - 0.13 + jowl * 0.02, h[2] + 0.14 - jowl * 0.35], 0.235 + jowl * 0.14, 0.235 + jowl * 0.14, BONE.head, 0.09);      // cheeks, which fill out with weight
     cap([m * 0.062, h[1] - 0.185, h[2] + 0.31], [m * 0.075, h[1] - 0.195, h[2] + 0.36 + s.snout], 0.10, 0.085, BONE.head, 0.05);
-    P.push({ ear: m, e, bone: m > 0 ? BONE.earL : BONE.earR, k: 0.06 });
+    P.push({ ear: m, at: rig.earX, e, bone: m > 0 ? BONE.earL : BONE.earR, k: 0.06 });
   }
   cap([0, h[1] - 0.27, h[2] + 0.24], [0, h[1] - 0.27, h[2] + 0.29 + s.snout], 0.075, 0.065, BONE.head, 0.05);
   cap([0, h[1] - 0.04, h[2] + 0.28], [0, h[1] - 0.12, h[2] + 0.40 + s.snout], 0.10, 0.05, BONE.head, 0.07);
@@ -88,7 +88,7 @@ function primDistance(q, x, y, z) {
   }
   if (q.ear) {
     // A leaf-shaped cone, scooped out at the front.
-    const px = x * q.ear - 0.275, py = y - (HEAD[1] + 0.25), pz = z - (HEAD[2] - 0.03);
+    const px = x * q.ear - q.at, py = y - (HEAD[1] + 0.25), pz = z - (HEAD[2] - 0.03);
     const lean = 0.30, ux = px * Math.cos(lean) - py * Math.sin(lean), uy = px * Math.sin(lean) + py * Math.cos(lean);
     const H = 0.44 * q.e, t = clamp(uy / H, 0, 1), w = 0.195 * Math.pow(1 - t, 0.72) + 0.012;
     const sx = ux / w, sz = pz / (w * 0.66 + 0.02);

@@ -37,7 +37,7 @@ precision highp float; precision highp sampler2D;
 in vec3 vRest,vN,vRestN,vInfo,vWorld; in float vT; out vec4 o;
 uniform sampler2D uCoat; uniform int uMode; uniform float uFur;
 uniform vec3 uLight,uEye,uEye2,uNose,uEarIn; uniform float uSoft; uniform vec4 uFace; // lid opening L,R, pupil width, smile
-uniform vec2 uGaze; uniform mat3 uViewRot; uniform vec3 uHead; uniform float uDense, uClean, uMouth, uLick; uniform vec3 uLine; uniform vec2 uPaw;
+uniform vec2 uGaze; uniform mat3 uViewRot; uniform vec3 uHead; uniform float uEarX; uniform float uDense, uClean, uMouth, uLick; uniform vec3 uLine; uniform vec2 uPaw;
 float hash(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); }
 vec3 tile(float i, vec2 uv){ uv=clamp(uv,.004,.996); return texture(uCoat,vec2((mod(i,3.)+uv.x)/3.,(floor(i/3.)+uv.y)/2.)).rgb; }
 vec3 coat(vec3 p, vec3 n){
@@ -76,7 +76,7 @@ void main(){
   float depth=mix(mix(.76,.90,uClean),1.07,pow(vT,.7)); depth=mix(1.,depth,clamp(uFur*vInfo.y*22.,0.,1.));
   // Inner ear
   float inner=ear*smoothstep(.1,.5,vRestN.z)*step(uHead.y+.27,vRest.y);
-  vec2 ec=vec2(abs(vRest.x)-.275,vRest.y-uHead.y-.25); float ea=ec.x*.955-ec.y*.296; 
+  vec2 ec=vec2(abs(vRest.x)-uEarX,vRest.y-uHead.y-.25); float ea=ec.x*.955-ec.y*.296; 
   inner*=1.-smoothstep(.06,.105,abs(ea)/(1.-clamp(ec.y/.52,0.,.85)));
   c=mix(c,uEarIn,inner*.72); c=mix(c,mix(uNose,uEarIn,.35),pad*.92); c*=1.-.55*toe;
   c*=mix(mix(.93,.985,uClean),mix(1.05,1.01,uClean),strand2);
@@ -228,7 +228,7 @@ class CatRenderer {
     gl.uniform4fv(u.uBones, pose.bones); gl.uniformMatrix4fv(u.uView, false, view); gl.uniformMatrix3fv(u.uViewRot, false, this.rot);
     const c = Math.cos(this.yaw), s = Math.sin(this.yaw), l = [-0.45, 0.95, 0.75];
     gl.uniform3f(u.uLight, c * l[0] - s * l[2], l[1], s * l[0] + c * l[2]);
-    const set = this.cat.set, layers = mode ? 1 : this.layers; set('uFur', '1f', L.fur * (this.furScale || 1)); set('uDense', '1f', this.dense || 1); set('uCoat', '1i', 0); set('uClean', '1f', this.clean); set('uHead', '3fv', HEAD); set('uPaw', '2f', this.mesh.rig.legs[0][3][0], this.mesh.rig.legs[2][3][0]);
+    const set = this.cat.set, layers = mode ? 1 : this.layers; set('uFur', '1f', L.fur * (this.furScale || 1)); set('uDense', '1f', this.dense || 1); set('uCoat', '1i', 0); set('uClean', '1f', this.clean); set('uHead', '3fv', HEAD); set('uEarX', '1f', this.mesh.rig.earX); set('uPaw', '2f', this.mesh.rig.legs[0][3][0], this.mesh.rig.legs[2][3][0]);
     set('uEye', '3fv', L.eye); set('uEye2', '3fv', L.eye2 || L.eye); set('uNose', '3fv', L.nose); set('uEarIn', '3fv', L.earIn);
     set('uFace', '4fv', pose.face); set('uSoft', '1f', pose.soft ?? 0.4); set('uGaze', '2fv', pose.gaze); set('uMouth', '1f', pose.mouth || 0); set('uLick', '1f', pose.lick || 0);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.bindVertexArray(this.body);
