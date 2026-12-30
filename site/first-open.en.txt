@@ -1,0 +1,5 @@
+OPENING IT THE FIRST TIME
+Apple has checked this app for known harmful software.
+1. Move Pawpoint into your Applications folder.
+2. Double-click it. Your Mac says it was downloaded from the internet: click Open.
+You only do this once.
