@@ -1,14 +1,9 @@
 <p align="right"><strong>🌐 Language / 语言：</strong> <strong>English</strong> | <a href="README_zh.md">简体中文</a></p>
 
 <div align="center">
-  <img src="./icon/icon.png" alt="Pawpoint app icon" width="148"/>
+  <img src="./assets/banner.png" alt="Pawpoint — Your own 3D cat, chasing your Mac cursor" width="100%"/>
 
-  <h1>🐾 Pawpoint</h1>
-
-  <p>
-    <strong>Your own cat, chasing your Mac cursor.</strong><br/>
-    Drop in 1–3 photos and get a tiny 3D lookalike cat — with its markings, build, and attitude — living right in your menu bar.
-  </p>
+  <br/><br/>
 
   <p>
     <img src="https://img.shields.io/badge/macOS-14%2B-2e2138?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+"/>
@@ -19,12 +14,29 @@
   </p>
 
   <p>
+    Drop in 1–3 photos and get a tiny 3D lookalike cat — with its markings, build, and attitude — living right in your Mac menu bar.<br/>
+    No external libraries. No permissions. No cloud. Just a very opinionated cat.
+  </p>
+
+  <p>
+    <a href="#live-demo">Demo</a> ·
     <a href="#in-action">In Action</a> ·
     <a href="#what-it-does">Features</a> ·
     <a href="#seven-personalities">Personalities</a> ·
     <a href="#quick-start">Quick Start</a> ·
-    <a href="#privacy--battery">Privacy</a> ·
     <a href="#project-map">Code Map</a>
+  </p>
+
+  <br/>
+
+  <p>
+    <a href="#live-demo">
+      <img src="https://img.shields.io/badge/PLAYABLE_DEMO-TRY_IN_BROWSER-ff6f86?style=for-the-badge&logo=safari&logoColor=white" alt="Interactive Web Demo"/>
+    </a>
+    &nbsp;
+    <a href="#quick-start">
+      <img src="https://img.shields.io/badge/BUILD_APP-MACOS_14%2B-2e2138?style=for-the-badge&logo=apple&logoColor=white" alt="Build for macOS"/>
+    </a>
   </p>
 </div>
 
@@ -32,7 +44,7 @@
 
 ## 🎀 What is Pawpoint?
 
-Most desktop pets give you the same pixel cat everyone else has. **Pawpoint** builds *your* cat:
+Most desktop pets give everyone the same pixel cat. **Pawpoint** builds *your* cat:
 
 - 📸 **Photo → 3D cat** — Apple’s on-device Vision framework detects your cat, reads its pose and build, and wraps its real coat markings onto a soft, layered-fur 3D model. Or start instantly from **8 ready-made cats**.
 - 🪶 **Zero bloat** — Native macOS menu-bar app, **no external libraries or downloads**, ~1.2 MB zipped, universal `arm64` + `x86_64`.
@@ -43,9 +55,45 @@ Most desktop pets give you the same pixel cat everyone else has. **Pawpoint** bu
 ## 🐱 In Action
 
 <div align="center">
-  <img src="./assets/actions.png" alt="Pawpoint cats chasing the cursor and typing at a tiny keyboard" width="100%"/>
-  <p><sub>Easy-going, Playful, Hunter, and Shy personalities stalking and swatting the pointer — plus typing along on a tiny keyboard.</sub></p>
+  <table>
+    <tr>
+      <td align="center" width="33%">
+        <img src="./assets/demo-chase.gif" alt="Playful silver tabby chasing and swatting the cursor" width="100%"/>
+        <br/><b>Chase &amp; Swat</b><br/><sub>Creeps up, paws at your pointer, holds on</sub>
+      </td>
+      <td align="center" width="33%">
+        <img src="./assets/demo-pet.gif" alt="British grey cat rolling over and purring with floating hearts" width="100%"/>
+        <br/><b>Stroke &amp; Purr</b><br/><sub>Closes its eyes, flops over, floats hearts</sub>
+      </td>
+      <td align="center" width="33%">
+        <img src="./assets/demo-type.gif" alt="Tuxedo cat typing along on a miniature keyboard" width="100%"/>
+        <br/><b>Type Along</b><br/><sub>Taps its tiny keyboard when you type</sub>
+      </td>
+    </tr>
+  </table>
+  <sub><i>All previews rendered directly from Pawpoint’s own WebGL 2 fur &amp; motion engine.</i></sub>
 </div>
+
+<details>
+<summary><b>See personality chase &amp; typing frame comparison</b></summary>
+<br/>
+<div align="center">
+  <img src="./assets/actions.png" alt="Easy-going, Playful, Hunter, and Shy cat frames plus typing" width="100%"/>
+</div>
+</details>
+
+---
+
+## 🌐 Live Demo
+
+Pawpoint includes a **standalone interactive web demo** ([`site/index.html`](./site/index.html)) that runs the exact same WebGL 2 cat engine in your browser — pick a cat, stroke it, scroll, type, and test all 7 personalities:
+
+```bash
+# Bundle and open locally in one command
+./site.sh && open dist/site/index.html
+```
+
+> **Hosting note:** `dist/site/` is pure static HTML/CSS/JS with zero backend — drop it on **GitHub Pages** (once public), **Cloudflare Pages**, or **Vercel** to give this repo a live public URL (e.g. `pawpoint.tooboss.com`). Inside the Mac app, the same page doubles as the interactive **Guide (使用指南)**.
 
 ---
 
@@ -62,7 +110,7 @@ Your pointer doubles as your hand — and **clicks still pass straight through**
 - **Chin** — tilts its head up and purrs loudest.
 - **Back** — up goes the other end.
 - **Belly** — might roll over for more, *trap your hand and bunny-kick*, or swat you.
-- **Paws & Tail** — pulls paws back when touched; teases at its tail earn a flat-eared warning and eventual answer.
+- **Paws & Tail** — pulls paws back when touched; teasing its tail earns a flat-eared warning and eventual answer.
 - Keeps switching poses every few seconds (nuzzling, reaching up, treading, lying flat, or rolling on its back in six ways). You can even stroke a sleeping cat without waking it.
 
 ### ⌨️ Typing Companion
@@ -174,6 +222,8 @@ Without a Developer ID certificate and notarization, macOS Gatekeeper asks teste
 </details>
 
 <div align="center">
+  <br/>
+  <img src="./icon/icon.png" alt="Pawpoint icon" width="76"/>
   <br/>
   <sub>Made with Swift, Vision, WebGL 2, and a little bit of cat attitude 🐾</sub>
 </div>
