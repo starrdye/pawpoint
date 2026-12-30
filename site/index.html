@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN" class="wait">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pawpoint: your own cat, chasing your cursor</title>
+<meta name="description" content="用几张照片，把你家的猫变成追着鼠标跑的 3D 小猫。Your own cat, chasing your cursor.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 4l7 5h8l7-5v15a11 11 0 01-22 0z' fill='%232e2138'/%3E%3Ccircle cx='12' cy='18' r='2' fill='%23fff8f3'/%3E%3Ccircle cx='20' cy='18' r='2' fill='%23fff8f3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="site.css">
+
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <a class="mark" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 3l8 6h8l8-6v16a12 12 0 01-24 0z"/><circle cx="12" cy="18" r="2"/><circle cx="20" cy="18" r="2"/></svg>Pawpoint</a>
+  <nav aria-label="On this page"><a href="#try">Things to try</a><a href="#touch">Stroking</a><a href="#who">Personalities</a><a href="#yours">Your cat</a></nav>
+  <div class="tools"><button id="lang" type="button"></button><button id="sound" type="button" aria-pressed="false">Sound off</button><button id="home" type="button">Send it home</button><button class="start in-app" type="button">Make my cat</button></div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="pitch">
+      <h1>Your own cat, chasing your cursor</h1>
+      <p class="in-app">Welcome! This page shows what your cat can do. Move, click, scroll and stroke to try it, then make your own from a few photos.</p>
+      <p class="on-web">Add a few photos and Pawpoint makes a small 3D cat with the same markings. It follows your pointer around your Mac, plays when it feels like it, and purrs when you stroke it.</p>
+      <p class="cue" id="cue" role="status">The cats are waking up…</p>
+    </div>
+    <div class="window">
+      <div class="sky" aria-hidden="true"><i class="cloud a"></i><i class="cloud b"></i><i class="cloud c"></i>
+        <svg id="bird" viewBox="0 0 40 26"><path class="tail" d="M4 15l9-1-7 6z"/><ellipse cx="20" cy="15" rx="10" ry="6.5"/><circle cx="29" cy="11" r="5"/><path class="beak" d="M33 10l6 2-6 2z"/><path class="wing" d="M22 14C17 2 10 1 8 2c1 6 5 12 14 12z"/></svg><i class="bars"></i></div>
+      <div class="sill" id="sill" role="group" aria-label="Pick a cat to follow your pointer"></div>
+    </div>
+  </section>
+
+  <section class="try" id="try">
+    <div class="head"><h2>It’s on your pointer. Try these.</h2><p id="score" role="status">Nothing yet. If it ignores you, that’s a cat for you. Try again.</p></div>
+    <ul id="tricks"></ul>
+  </section>
+
+  <section class="touch" id="touch">
+    <div class="head"><h2>Your pointer is a hand</h2>
+      <p>Bring it right up to the cat and it usually lets you. Where you stroke matters, and so does which cat it is. Press a toe, or stroke this one yourself.</p>
+      <p class="say" id="feel" role="status"></p></div>
+    <div class="paw" id="paw">
+      <svg viewBox="0 0 800 720" aria-hidden="true"><path class="fur" d="M400 700C210 712 96 640 74 510 10 482-4 380 34 306c30-58 92-70 132-40C158 160 196 44 286 40c62-2 104 46 114 112C410 86 452 38 514 40c90 4 128 120 120 226 40-30 102-18 132 40 38 74 24 176-40 204-22 130-136 202-326 190z"/>
+        <path class="pad" d="M400 330c84 0 128 44 172 98 40 48 84 72 78 142-6 72-82 96-142 86-44-8-72-16-108-16s-64 8-108 16c-60 10-136-14-142-86-6-70 38-94 78-142 44-54 88-98 172-98z"/></svg>
+      <button type="button" class="toe t1" data-part="back">Back</button><button type="button" class="toe t2" data-part="head">Head</button><button type="button" class="toe t3" data-part="chin">Chin</button><button type="button" class="toe t4" data-part="belly">Belly</button>
+      <canvas id="pet" role="img" aria-label="A cat being stroked"></canvas>
+    </div>
+  </section>
+
+  <section class="who" id="who">
+    <div class="head"><h2>Seven ways to be a cat</h2><p>Personality decides how often it follows you, how close it stays and what it thinks of being touched. Pick one and the cat on your pointer changes too.</p></div>
+    <div class="cast"><div id="names" role="group" aria-label="Personalities"></div>
+      <div class="room"><canvas id="live" role="img" aria-label="A cat showing the chosen personality"></canvas>
+        <div class="card"><p id="about"></p><dl><dt>You click</dt><dd id="onclick"></dd><dt>You rub its belly</dt><dd id="onbelly"></dd><dt>You leave it alone</dt><dd id="onidle"></dd></dl></div></div></div>
+  </section>
+
+  <section class="yours" id="yours">
+    <div class="head"><h2>Then make it yours</h2><p>One to three photos is enough. Your Mac finds the cat in them, reads its build and markings, and dresses the 3D cat to match. <span class="on-web">This part happens in the Mac app, and the photos never leave your computer.</span><span class="in-app">The photos never leave your computer.</span></p></div>
+    <div class="bench">
+      <figure class="snap one"><svg viewBox="0 0 200 180" aria-hidden="true"><rect width="200" height="180" class="wall"/><g class="line"><path class="coat" d="M44 60L50 18l34 22q16-5 32 0l34-22 6 42q12 24 4 52c-8 28-32 42-60 42s-52-14-60-42q-8-28 4-52z"/><path class="ear" d="M55 48l3-18 15 11zM145 48l-3-18-15 11z"/><path class="stripe" d="M88 44v20M100 42v26M112 44v20M42 92l20 4M42 108l20-1M158 92l-20 4M158 108l-20-1"/><path class="bib" d="M100 104c-22 0-30 14-26 26 5 12 16 16 26 16s21-4 26-16c4-12-4-26-26-26z"/><ellipse class="eye" cx="76" cy="90" rx="11" ry="12"/><ellipse class="eye" cx="124" cy="90" rx="11" ry="12"/><ellipse class="pupil" cx="77" cy="91" rx="4" ry="9"/><ellipse class="pupil" cx="123" cy="91" rx="4" ry="9"/><path class="nose" d="M93 112h14l-7 8z"/><path class="mouth" d="M100 120v6q-6 8-13 3M100 126q6 8 13 3"/></g></svg><figcaption>One of the face, looking at you</figcaption></figure>
+      <figure class="snap two"><svg viewBox="0 0 200 180" aria-hidden="true"><rect width="200" height="180" class="wall2"/><g class="line"><path class="tail1" d="M50 100C18 92 16 58 34 40"/><path class="tail2" d="M50 100C18 92 16 58 34 40"/><path class="ring" d="M17 82l15-4M19 62l15 3"/>
+        <path class="leg far" d="M70 112v36q0 7 7 7h6q7 0 6-8l-2-30zM124 112v36q0 7 7 7h6q7 0 6-8l-2-30z"/><path class="coat" d="M42 104c-2-20 12-28 30-28h42c8 0 12-4 14-10l-3-30 17 12q9-3 18 0l15-12 1 28c6 12 3 26-6 33-6 5-14 6-20 6 0 8-3 14-8 18l3 27q1 8-7 8h-7q-7 0-7-7v-22c-14 4-34 4-48 0l-4 22q-1 7-8 7h-7q-8 0-7-8l4-26c-6-5-11-10-12-18z"/>
+        <path class="stripe" d="M68 80l-3 17M82 79l-2 19M96 79v19M110 79l1 17M150 51v10M142 53v8M158 53v8M52 132l12 1M121 133l12 1"/><path class="bib" d="M178 82c2 8-2 14-9 16-6-3-7-11-2-15 4-3 9-4 11-1z"/><ellipse class="eye" cx="163" cy="75" rx="5" ry="6"/><ellipse class="pupil" cx="164.500" cy="75" rx="2.200" ry="4.600"/><path class="nose" d="M175 82l6 1-4 5z"/></g></svg><figcaption>One from the side, feet and tail in</figcaption></figure>
+      <div class="made"><canvas id="made" role="img" aria-label="The finished 3D cat, turning round"></canvas>
+        <label for="chonk">Its build: <span id="buildName"></span></label><input id="chonk" type="range" min="0" max="4" step="1" value="2" list="builds"><div class="ends" aria-hidden="true"><span>Slim</span><span>Chonky</span></div></div>
+    </div>
+    <p class="note">Eyes, ears, tail and markings can be changed by hand too. It will look like your cat, not exactly like it: whatever no photo shows is a guess, and you can paint over it.</p>
+    <button class="start big in-app" type="button">Make my cat</button>
+  </section>
+
+  <section class="ask" id="ask">
+    <h2>Fair questions</h2>
+    <div class="answers">
+      <details open class="in-app"><summary>Where are the settings?</summary><p>Click the cat icon in the menu bar at the top of the screen. Personality, size, speed, distance, sounds and language are there, and so is Quit.</p></details>
+      <details class="in-app"><summary>How do I see this guide again?</summary><p>Click the cat icon in the menu bar and choose “Guide”.</p></details>
+      <details class="in-app"><summary>How do I add or change a cat?</summary><p>Choose “Make a cat from photos, or edit one…” in the same menu, or simply open Pawpoint again.</p></details>
+      <details open class="on-web"><summary>Can I get it now?</summary><p>Not yet. Pawpoint is still being made, so there is nothing to buy or download here. This page runs the same cat as the Mac app.</p></details>
+      <details><summary>Will it get in my way?</summary><p>Clicks go straight through the cat to whatever is underneath, except while it sleeps: then they wake it. You can keep it further away, make it calmer, or hide it from the menu bar.</p></details>
+      <details><summary>How do I wake it?</summary><p>Click it. Left alone, it sleeps for a few minutes whatever you do, and longer if it is lazy. You can also press on it and drag it somewhere else: it sleeps on.</p></details>
+      <details><summary>Where do my photos go?</summary><p>Nowhere. They are looked at on your Mac and are not uploaded or kept. Only the finished cat is saved.</p></details>
+      <details><summary>Can it see what I type?</summary><p>No. The Mac tells it how many keys were pressed, never which ones. That is all it needs to press a key on its own little keyboard.</p></details>
+      <details><summary>Is it hard on the battery?</summary><p>It draws at full speed only while something is moving quickly, and about 8 times a second when the cat is nearly still. Hidden, it draws nothing.</p></details>
+      <details class="on-web"><summary>Which Macs?</summary><p>Any Mac with macOS 14 or later. There is no Windows version.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="night">
+  <div class="window"><div class="sky" aria-hidden="true"><i class="moon"></i><i class="stars"></i><i class="bars"></i></div><div class="sill" id="beds"></div></div>
+  <h2>That’s everyone in for the night</h2>
+  <p>One of them is still watching your pointer. <a href="#top">Back to the window</a></p>
+</footer>
+
+<canvas id="cat" aria-hidden="true"></canvas>
+<script src="../web/lang.js"></script><script src="../web/model.js"></script><script src="../web/render.js"></script><script src="../web/motion.js"></script><script src="../web/persona.js"></script><script src="../web/coat.js"></script><script src="../web/presets.js"></script><script src="../web/sound.js"></script><script src="../web/brain.js"></script><script src="site.js"></script>
+</html>
