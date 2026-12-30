@@ -38,9 +38,10 @@ class CatPhoto {
     const mid = [(j.left_eye[0] + j.right_eye[0]) / 2, (j.left_eye[1] + j.right_eye[1]) / 2], d = this.eyes = Math.hypot(j.left_eye[0] - j.right_eye[0], j.left_eye[1] - j.right_eye[1]);
     const nose = Math.hypot(j.nose[0] - mid[0], j.nose[1] - mid[1]); this.head = [mid[0] * 0.75 + j.nose[0] * 0.25, mid[1] * 0.75 + j.nose[1] * 0.25, Math.max(d, nose * 1.15) * 1.42];
     this.faceScore = d * Math.min(1, d / (nose * 1.1 + 1)) * j.nose[2];
-    if (j.neck && j.tail_top) {
-      const dx = j.neck[0] - j.tail_top[0], span = Math.hypot(dx, j.neck[1] - j.tail_top[1]);
-      if (span > this.head[2] * 0.9 && Math.abs(dx) > this.head[2] * 0.55) { this.view = dx > 0 ? 'right' : 'left'; this.sideScore = Math.abs(dx) * Math.min(j.neck[2], j.tail_top[2] + 0.3); }
+    const rump = j.tail_bottom || j.tail_top;      // Apple's names: tail_bottom is where the tail meets the body, tail_top is its tip
+    if (j.neck && rump) {
+      const dx = j.neck[0] - rump[0], span = Math.hypot(dx, j.neck[1] - rump[1]);
+      if (span > this.head[2] * 0.9 && Math.abs(dx) > this.head[2] * 0.55) { this.view = dx > 0 ? 'right' : 'left'; this.sideScore = Math.abs(dx) * Math.min(j.neck[2], rump[2] + 0.3); }
     }
   }
   inside(x, y) { x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < this.w && y < this.h && this.mask[y * this.w + x] === 1; }
@@ -121,7 +122,7 @@ class Coat {
   }
   /** Paints a round dab around a point on the resting cat. */
   dab(p, n, radius, colour, mirror) {
-    const hits = [], head = p[1] > 1.12 && p[2] > 0.36;
+    const hits = [], head = p[1] > 1.12 && p[2] > 0.36; if (p[2] > -0.38 && p[2] < 0.24 && p[1] < 0.57) p = [p[0], 0.57, p[2]];      // a round belly takes its colour from here
     if (head) hits.push(p[2] - HEAD[2] + 0.22 * n[2] > 0 ? 'face' : 'nape');
     else { hits.push(p[0] > 0 ? 'left' : 'right'); if (n[1] > 0.55) hits.push('back'); if (n[2] > 0.35 && p[2] > 0.2) hits.push('chest'); if (Math.abs(p[0]) < radius * 0.6) hits.push(p[0] > 0 ? 'right' : 'left'); }
     for (const name of hits) this.each(name, (q, o) => {
@@ -148,6 +149,23 @@ function palette(list, k = 3) {
   return keep;
 }
 
+/** The fur at both edges of the body in a photo taken from the front: the nearest thing it shows to the cat's sides.
+ *  Returns the colours, and how often light and dark take turns across them (many turns = stripes). */
+function flanks(p) {
+  if (!p.hasMask || !p.head) return null; const j = p.joints, [hx, hy, hr] = p.head, N = j.neck || [hx, hy + hr * 0.9], feet = ['left_front_paw', 'right_front_paw'].map(k => j[k]).filter(Boolean), out = [], rows = [], s = Math.max(2, Math.round(p.eyes / 14));
+  const base = feet.length ? [feet.reduce((a, q) => a + q[0], 0) / feet.length, Math.max(...feet.map(q => q[1]))] : [N[0], Math.min(p.h - 1, N[1] + hr * 2.4)]; if (base[1] - N[1] < hr * 0.5) return null;
+  const at = (x, y) => { const c = [0, 0, 0]; let n = 0; for (let b = -s; b <= s; b += s) for (let a = -s; a <= s; a += s) if (p.inside(x + a, y + b)) { const o = (Math.round(y + b) * p.w + Math.round(x + a)) * 3; for (let i = 0; i < 3; i++) c[i] += p.rgb[o + i]; n++; } return n > 6 ? c.map(v => v / n) : null; };
+  for (let t = 0.12; t < 0.86; t += 0.025) {
+    const y = N[1] + (base[1] - N[1]) * t, mid = N[0] + (base[0] - N[0]) * t; if (!p.inside(mid, y)) continue;
+    for (const d of [1, -1]) { let far = 0; for (let r = 0; r < p.w; r++) if (p.inside(mid + d * r, y)) far = r; else if (r - far > 5) break; const row = []; if (far < hr * 0.35) continue;
+      for (let r = far * 0.58; r < far - s * 3; r += s) { const x = mid + d * r; if (Math.hypot(x - hx, y - hy) < hr * 1.12) continue; const c = at(x, y); if (c) row.push(c); } if (row.length > 5) { rows.push(row); out.push(...row); } }
+  }
+  if (out.length < 120) return null; let turns = 0, wide = 0;
+  // Slow changes across a row are light and shade; only quick ones are markings
+  for (const row of rows) { const L = row.map(lum), R = Math.max(3, Math.round(p.eyes * 0.28 / s)), dev = L.map((v, i) => { const q = L.slice(Math.max(0, i - R), i + R + 1); return v / (q.reduce((a, b) => a + b, 0) / q.length) - 1; }); let was = 0; for (const v of dev) { const k = v > 0.07 ? 1 : v < -0.07 ? -1 : 0; if (k && k !== was) { if (was) turns++; was = k; } } wide += row.length * s / p.eyes; }
+  return { colours: out, turns: turns / wide };
+}
+
 /** photos: CatPhoto[]. Returns the coat, eye/nose colours and notes about anything that had to be guessed. */
 function makeCoat(photos, rig, opts = {}) {
   const coat = new Coat(), notes = [], faces = photos.filter(p => p.faceOK).sort((a, b) => b.faceScore - a.faceScore), F = faces[0];
@@ -155,12 +173,12 @@ function makeCoat(photos, rig, opts = {}) {
   const J = F.joints, hx = 0, hy = HEAD[1], look = {};
 
   // ---------- Face ----------
-  const pairs = [], add = (n, m, w = 1) => { if (J[n]) pairs.push({ from: m, to: J[n], w }); };
+  const E = opts.shape?.ears || 1, pairs = [], add = (n, m, w = 1) => { if (J[n]) pairs.push({ from: m, to: J[n], w }); };
   add('left_eye', [0.205, hy + 0.005], 3); add('right_eye', [-0.205, hy + 0.005], 3); add('nose', [0, hy - 0.15], 3);
-  for (const [s, m] of [['left', 1], ['right', -1]]) { add(s + '_ear_top', [m * 0.405, hy + 0.66]); add(s + '_ear_middle', [m * 0.345, hy + 0.46]); add(s + '_ear_bottom', [m * 0.285, hy + 0.27], 0.7); }
+  for (const [s, m] of [['left', 1], ['right', -1]]) { add(s + '_ear_top', [m * (0.275 + 0.13 * E), hy + 0.24 + 0.42 * E]); add(s + '_ear_middle', [m * (0.275 + 0.07 * E), hy + 0.25 + 0.21 * E]); add(s + '_ear_bottom', [m * 0.285, hy + 0.27], 0.7); }
   add('neck', [0, hy - 0.47], 0.4);
   const ex = [(J.left_eye[0] - J.right_eye[0]), (J.left_eye[1] - J.right_eye[1])], el = Math.hypot(...ex), eu = ex.map(v => v / el);
-  if (F.hasMask) for (const [n, s] of [['left_eye', 1], ['right_eye', -1]]) { let r = 0; while (r < el * 1.1 && F.inside(J[n][0] + eu[0] * s * r, J[n][1] + eu[1] * s * r)) r++; if (r > el * 0.12) pairs.push({ from: [s * 0.50, hy - 0.02], to: [J[n][0] + eu[0] * s * (r - 3), J[n][1] + eu[1] * s * (r - 3)], w: 0.6 }); }
+  if (F.hasMask) for (const [n, s] of [['left_eye', 1], ['right_eye', -1]]) { let r = 0; while (r < el * 1.1 && F.inside(J[n][0] + eu[0] * s * r, J[n][1] + eu[1] * s * r)) r++; if (r > el * 0.12) pairs.push({ from: [s * 0.50 * (opts.shape?.face || 1), hy - 0.02], to: [J[n][0] + eu[0] * s * (r - 3), J[n][1] + eu[1] * s * (r - 3)], w: 0.6 }); }
   const toFace = warp(pairs), faceImg = F.filled(() => true);
   coat.each('face', p => sample(faceImg, ...toFace([p[0], p[1]])));
 
@@ -168,9 +186,10 @@ function makeCoat(photos, rig, opts = {}) {
   const iris = n => { // The iris is the colourful part that least resembles the fur around the eye
     const fur = F.around(J[n][0], J[n][1], el * 0.44).filter((_, i) => i % 5 === 0), furs = palette(fur, 4), sat = c => Math.max(...c) - Math.min(...c), hue = c => { const l = lum(c) || 1; return [c[0] / l, c[1] / l, c[2] / l]; };
     const odd = c => Math.min(...furs.map(q => { const a = hue(c), b = hue(q.c); return Math.hypot(a[0] - b[0], a[1] - b[1], (a[2] - b[2]) * 0.5); }));
-    const l = F.around(J[n][0], J[n][1], el * 0.15, c => lum(c) > 45 && lum(c) < 225), score = c => sat(c) / 255 + odd(c) * 0.9; l.sort((a, b) => score(b) - score(a)); const m = medianColour(l.slice(0, Math.max(6, Math.floor(l.length * 0.3)))); return m && l.length > 8 && sat(m) > 26 ? m : null; };
+    const l = F.around(J[n][0], J[n][1], el * 0.15, c => lum(c) > 45 && lum(c) < 225), score = c => sat(c) / 255 + odd(c) * 0.9; l.sort((a, b) => score(b) - score(a)); const m = medianColour(l.slice(0, Math.max(6, Math.floor(l.length * 0.3)))); if (!m || l.length <= 8 || sat(m) <= 26) return null; m.sure = odd(m); return m; };
   const vivid = c => { const l = lum(c), t = clamp(150 / l, 1, 1.7); return c.map(v => clamp((l + (v - l) * 1.25) * t / 255)); };
-  const a = iris('left_eye'), b = iris('right_eye'); if (!a && !b) notes.push('The eye colour was hard to read, so please check it.');
+  let a = iris('left_eye'), b = iris('right_eye'); if (a && b && distC(a, b) > 75) { if (a.sure < b.sure * 0.6) a = null; else if (b.sure < a.sure * 0.6) b = null; }      // a closed or shaded eye shows only fur, which is not a second eye colour
+  if (!a && !b) notes.push(() => T('The eye colour was hard to read, so please check it.'));
   if (a && b && distC(a, b) > 75) { look.eye = vivid(a); look.eye2 = vivid(b); } else look.eye = a || b ? vivid(a && b ? mixC(a, b, 0.5) : a || b) : [0.78, 0.62, 0.22];
   const ns = medianColour(F.around(J.nose[0], J.nose[1], Math.max(3, el * 0.075))); look.nose = ns ? mixC(ns, lum(ns) > 85 ? [232, 140, 135] : [50, 38, 40], 0.35).map(v => v / 255) : [0.86, 0.52, 0.52];
   const es = ['left_ear_middle', 'right_ear_middle'].filter(n => J[n]).flatMap(n => F.around(J[n][0], J[n][1], el * 0.08)), ec = medianColour(es); look.earIn = ec ? mixC(ec, [240, 176, 168], 0.6).map(v => v / 255) : [0.93, 0.68, 0.66];
@@ -182,7 +201,7 @@ function makeCoat(photos, rig, opts = {}) {
   coat.soften('face', 4);
 
   // ---------- Body ----------
-  const S = opts.side === 'guess' ? null : photos.filter(p => p.view).sort((x, y) => y.sideScore - x.sideScore)[0], notHead = p => (x, y) => !p.head || Math.hypot(x - p.head[0], y - p.head[1]) > p.head[2] * 0.98;
+  const S = opts.side === 'guess' ? null : photos.filter(p => p.view && !(typeof proportions === 'function' && proportions(p).pose === 'front')).sort((x, y) => y.sideScore - x.sideScore)[0], notHead = p => (x, y) => !p.head || Math.hypot(x - p.head[0], y - p.head[1]) > p.head[2] * 0.98;
   const front = photos.filter(p => p.joints.neck && (p.joints.left_front_paw || p.joints.right_front_paw)).sort((x, y) => (y.joints.left_front_paw ? 1 : 0) + (y.joints.right_front_paw ? 1 : 0) - (x.joints.left_front_paw ? 1 : 0) - (x.joints.right_front_paw ? 1 : 0) || y.eyes - x.eyes)[0];
   const near = (P, q, r) => medianColour(P.around(q[0], q[1], r)), topHead = []; for (let x = -0.4; x <= 0.4; x += 0.02) for (let y = 0.14; y < 0.6; y += 0.02) if (y < 0.36 || Math.abs(x) > 0.24) topHead.push(coat.get('face', [x, hy + y, 1]));
   let chest = J.neck && near(F, [J.neck[0], J.neck[1] + el * 0.35], el * 0.3) || coat.get('face', [0, hy - 0.4, 1]), paw = null;
@@ -197,24 +216,25 @@ function makeCoat(photos, rig, opts = {}) {
   if (S) {
     const q = S.joints, v = S.view, o = v === 'left' ? 'right' : 'left', P = [], pick = n => q[v + n] && (!q[o + n] || q[v + n][2] >= q[o + n][2] - 0.25) ? q[v + n] : q[o + n], put = (t, m, w = 1) => t && P.push({ from: m, to: t, w });
     put(q.neck, [0.60, 1.0], 1.5); put(pick('_front_elbow'), [0.36, 0.56]); put(pick('_front_knee'), [0.40, 0.24]); put(pick('_front_paw'), [0.54, 0.08]);
-    put(pick('_back_elbow'), [-0.40, 0.62]); put(pick('_back_knee'), [-0.62, 0.32]); put(pick('_back_paw'), [-0.54, 0.08]); put(q.tail_top, [-0.80, 1.0], 1.5);
-    const T = t => { const r = rig.tail, k = t * (r.length - 1), i = Math.min(Math.floor(k), r.length - 2); const m = V.lerp(r[i], r[i + 1], k - i); return [m[2], m[1]]; }; const seen = j => j && S.inside(j[0], j[1]) ? j : null; put(seen(q.tail_middle), T(0.5), 0.8); put(seen(q.tail_bottom), T(1), 0.8);
+    put(pick('_back_elbow'), [-0.40, 0.62]); put(pick('_back_knee'), [-0.62, 0.32]); put(pick('_back_paw'), [-0.54, 0.08]); const rump = q.tail_bottom || q.tail_top; put(rump, [-0.80, 1.0], 1.5);
+    const T = t => { const r = rig.tail, k = t * (r.length - 1), i = Math.min(Math.floor(k), r.length - 2); const m = V.lerp(r[i], r[i + 1], k - i); return [m[2], m[1]]; }; const seen = j => j && S.inside(j[0], j[1]) ? j : null; put(seen(q.tail_middle), T(0.5), 0.8); put(seen(q.tail_top), T(1), 0.8);
     // The line of the back: step outwards from the neck–tail line until the cat ends
-    const nk = q.neck, tl = q.tail_top, d = [tl[0] - nk[0], tl[1] - nk[1]], L = Math.hypot(...d); let nrm = [d[1] / L, -d[0] / L]; const paws = ['left_front_paw', 'right_front_paw', 'left_back_paw', 'right_back_paw'].map(k => q[k]).filter(Boolean);
+    const nk = q.neck, tl = rump, d = [tl[0] - nk[0], tl[1] - nk[1]], L = Math.hypot(...d); let nrm = [d[1] / L, -d[0] / L]; const paws = ['left_front_paw', 'right_front_paw', 'left_back_paw', 'right_back_paw'].map(k => q[k]).filter(Boolean);
     const side = paws.reduce((s, p) => s + (p[0] - nk[0]) * nrm[0] + (p[1] - nk[1]) * nrm[1], 0); if (paws.length ? side > 0 : nrm[1] > 0) nrm = nrm.map(x => -x);
-    for (const t of [0.4, 0.62, 0.84]) { const s = [nk[0] + d[0] * t, nk[1] + d[1] * t]; let last = null; for (let r = -L * 0.1; r < L * 0.7; r++) { const p = [s[0] + nrm[0] * r, s[1] + nrm[1] * r]; if (S.inside(...p)) last = p; else if (last) break; } if (last && notHead(S)(...last)) put([last[0] - nrm[0] * 5, last[1] - nrm[1] * 5], [0.60 - 1.40 * t, 1.17], 1.2); }
-    const f0 = warp(P), end = seen(q.tail_bottom) ? -9 : seen(q.tail_middle) ? T(0.5)[0] : -0.95, f = p => f0([Math.max(p[0], end), p[0] < end ? T(0.5)[1] * 0.5 + 0.5 : p[1]]), img = S.filled(notHead(S)); coat.each(v, p => sample(img, ...f(footSafe(p)))); coat.soften(v, 5);
+    for (const t of [0.4, 0.62, 0.84]) { const s = [nk[0] + d[0] * t, nk[1] + d[1] * t]; let last = null; for (let r = -L * 0.1; r < L * 0.7; r++) { const p = [s[0] + nrm[0] * r, s[1] + nrm[1] * r]; if (S.inside(...p)) last = p; else if (last) break; } if (last && notHead(S)(...last)) put([last[0] - nrm[0] * 5, last[1] - nrm[1] * 5], [0.60 - 1.40 * t, 0.82 + rig.girth], 1.2); }
+    const f0 = warp(P), end = seen(q.tail_top) ? -9 : seen(q.tail_middle) ? T(0.5)[0] : -0.95, f = p => f0([Math.max(p[0], end), p[0] < end ? T(0.5)[1] * 0.5 + 0.5 : p[1]]), img = S.filled(notHead(S)); coat.each(v, p => sample(img, ...f(footSafe(p)))); coat.soften(v, 5);
     const other = photos.find(p => p !== S && p.view === o); let mirrored = !other;
     if (other) { try { const flip = makeSide(other, o, rig, notHead); coat.each(o, p => sample(flip.img, ...flip.f(footSafe(p)))); coat.soften(o, 5); } catch { mirrored = true; } }
-    if (mirrored) { coat.each(o, p => coat.get(v, p)); notes.push(`Only the cat's ${v} side was visible, so the ${o} side is a mirror image.`); }
+    if (mirrored) { coat.each(o, p => coat.get(v, p)); notes.push(() => T("Only the cat's {a} side was visible, so the {b} side is a mirror image.", { a: T(v), b: T(o) })); }
   } else {
-    notes.push('No photo showed the side of the body clearly, so the flanks and tail are a guess based on the head.');
-    const all = palette(topHead, 5), sat = c => Math.max(...c) - Math.min(...c), vividest = [...all].sort((a, b) => sat(b.c) - sat(a.c))[0], pal = [...new Set([...all.slice(0, 2), vividest, ...all])].filter(Boolean).slice(0, 3), N = patches(opts.seed ?? 3), light = lum(chest) > 170 && distC(chest, crown) > 45, mainly = pal[0]?.c || crown;
+    const body = photos.map(p => [p, flanks(p)]).filter(q => q[1]).sort((a, b) => b[1].colours.length - a[1].colours.length)[0]?.[1];
+    notes.push(() => T('No photo showed the side of the body clearly, so the flanks and tail are a guess from {what}. A side photo would settle it.', { what: T(body ? 'what shows from the front' : 'the head') }));
+    const all = palette(body ? body.colours : topHead, 5), sat = c => Math.max(...c) - Math.min(...c), vividest = [...all].sort((a, b) => sat(b.c) - sat(a.c))[0], pal = [...new Set([...all.slice(0, 2), vividest, ...all])].filter(Boolean).slice(0, 3), N = patches(opts.seed ?? 3), light = lum(chest) > 170 && distC(chest, crown) > 45, mainly = pal[0]?.c || crown;
     // Broken-up colour on the head means stripes; big solid areas mean patches
     let cross = 0, tot = 0; if (pal.length > 1) { const lab = c => pal.reduce((b, q, i) => distC(c, q.c) < distC(c, pal[b].c) ? i : b, 0); for (let y = 0.14; y < 0.34; y += 0.03) { let was = -1; for (let x = -0.34; x < 0.34; x += 0.012) { const k = lab(coat.get('face', [x, hy + y, 1])); if (was >= 0) { tot++; if (k !== was) cross++; } was = k; } } }
     // Black next to orange, or either next to white, is a patched coat even when the patches are small
-    const spread = Math.max(0, ...all.flatMap(a => all.map(b => distC(a.c, b.c)))), patched = spread > 105 || all.some(a => lum(a.c) < 62) && all.some(a => sat(a.c) > 78);
-    const style = opts.pattern || (pal.length < 2 ? 'plain' : !patched && cross / (tot || 1) > 0.085 ? 'stripes' : 'patches'), dark = pal.length > 1 ? [...pal].sort((x, y) => lum(x.c) - lum(y.c))[0].c : mainly.map(x => x * 0.62), base = pal.length > 1 && style === 'stripes' ? [...pal].sort((x, y) => lum(y.c) - lum(x.c)).find(x => lum(x.c) < 205)?.c || mainly : mainly;
+    const big = all.filter(a => a.n > 0.14), white = big.some(a => a.n > 0.165 && lum(a.c) > 185 && sat(a.c) < 45), two = big.some(a => big.some(b => distC(a.c, b.c) > 115)), spread = Math.max(0, ...all.flatMap(a => all.map(b => distC(a.c, b.c)))), patched = body ? white && two || big.some(a => lum(a.c) < 62) && big.some(a => sat(a.c) > 70 && lum(a.c) > 90) : spread > 105 || all.some(a => lum(a.c) < 62) && all.some(a => sat(a.c) > 78);
+    const style = opts.pattern || (pal.length < 2 ? 'plain' : patched ? 'patches' : (body ? body.turns > 1.5 : cross / (tot || 1) > 0.085) ? 'stripes' : body ? 'plain' : 'patches'), dark = pal.length > 1 ? [...pal].sort((x, y) => lum(x.c) - lum(y.c))[0].c : mainly.map(x => x * 0.62), base = pal.length > 1 && style === 'stripes' ? [...pal].sort((x, y) => lum(y.c) - lum(x.c)).find(x => lum(x.c) < 205)?.c || mainly : mainly;
     for (const s of ['left', 'right']) coat.each(s, p => {
       const z = p[2] * 1.5 + (s === 'left' ? 0 : 40), y = p[1] * 1.7; let c = mainly;
       if (style === 'patches') { const v = N(z, y); let acc = 0; for (const q of [...pal].sort((x, y) => lum(x.c) - lum(y.c))) { acc += q.n; c = q.c; if (v < 0.5 + (acc - 0.5) * 0.62) break; } }
@@ -229,7 +249,7 @@ function makeCoat(photos, rig, opts = {}) {
 const footSafe = p => [p[1] < 0.42 && p[2] < -0.5 ? mixC([p[2]], [Math.max(p[2], -0.56)], smooth(0.42, 0.3, p[1]))[0] : p[2], p[1]];
 function makeSide(P2, v, rig, notHead) {
   const q = P2.joints, P = [], put = (t, m, w = 1) => t && P.push({ from: m, to: t, w });
-  put(q.neck, [0.60, 1.0], 1.5); put(q[v + '_front_elbow'], [0.36, 0.56]); put(q[v + '_front_knee'], [0.40, 0.24]); put(q[v + '_front_paw'], [0.54, 0.08]); put(q[v + '_back_elbow'], [-0.40, 0.62]); put(q[v + '_back_knee'], [-0.62, 0.32]); put(q[v + '_back_paw'], [-0.54, 0.08]); put(q.tail_top, [-0.80, 1.0], 1.5);
+  put(q.neck, [0.60, 1.0], 1.5); put(q[v + '_front_elbow'], [0.36, 0.56]); put(q[v + '_front_knee'], [0.40, 0.24]); put(q[v + '_front_paw'], [0.54, 0.08]); put(q[v + '_back_elbow'], [-0.40, 0.62]); put(q[v + '_back_knee'], [-0.62, 0.32]); put(q[v + '_back_paw'], [-0.54, 0.08]); put(q.tail_bottom || q.tail_top, [-0.80, 1.0], 1.5);
   if (P.length < 5) throw new Error('too few joints'); return { f: warp(P), img: P2.filled(notHead(P2)) };
 }
 /** Derives the parts no photo shows: the top of the back and the back of the head. */
