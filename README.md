@@ -35,8 +35,8 @@
       <img src="https://img.shields.io/badge/PLAYABLE_DEMO-TRY_IN_BROWSER-ff6f86?style=for-the-badge&logo=safari&logoColor=white" alt="Interactive Web Demo"/>
     </a>
     &nbsp;
-    <a href="#quick-start">
-      <img src="https://img.shields.io/badge/BUILD_APP-MACOS_14%2B-2e2138?style=for-the-badge&logo=apple&logoColor=white" alt="Build for macOS"/>
+    <a href="https://github.com/starrdye/pawpoint/releases/latest">
+      <img src="https://img.shields.io/badge/DOWNLOAD_v0.1-MACOS_14%2B-2e2138?style=for-the-badge&logo=apple&logoColor=white" alt="Download Pawpoint v0.1 for macOS"/>
     </a>
   </p>
 </div>
@@ -160,7 +160,9 @@ Saved per cat — controls following, distance, reactions, touch patience, and i
 
 ## 🚀 Quick Start
 
-**Requirements:** macOS 14+ (Sonoma or later) and Xcode Command Line Tools. No downloads or third-party packages.
+**Download (signed & Apple notarized):** Grab **`Pawpoint-app.zip`** from [**GitHub Releases (v0.1)**](https://github.com/starrdye/pawpoint/releases/latest) — unzip, drag `Pawpoint.app` into `/Applications`, and open normally.
+
+**Or build from source:** macOS 14+ (Sonoma or later) and Xcode Command Line Tools. No downloads or third-party packages.
 
 ```bash
 # Build dist/Pawpoint.app (universal arm64 + x86_64)
@@ -226,7 +228,7 @@ Without a Developer ID certificate and notarization, macOS Gatekeeper asks teste
 - **Scope:** Cats only; macOS 14+ only (no Windows version).
 - **Photo guesses:** One unseen side is mirrored; bodies missing from every photo are guessed; long fur reads slightly rounder; round cats sitting face-on or lying down often read as *average* (adjust with the *Slim to bulky* slider).
 - **120 Hz note:** Full refresh-rate drawing uses an undocumented WebKit preference (`drawAtFullRefreshRate` in `Sources/Web.swift`). Without it the cat runs at 60 Hz — a Mac App Store build would need to omit it.
-- **Distribution:** Unsigned local builds trigger Gatekeeper once on other Macs until signed and notarized with `./share.sh`.
+- **Distribution:** Prebuilt releases (`Pawpoint-app.zip`) are signed with Developer ID and Apple notarized (`source=Notarized Developer ID`). Unsigned local builds trigger Gatekeeper once until signed with `./share.sh`.
 - **Original work:** The cat design, movements, and code were written for this project — no art, animation, or code from Cat Cursor, Purrsor, or Meow Cursor is included.
 
 </details>

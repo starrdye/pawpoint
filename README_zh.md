@@ -35,8 +35,8 @@
       <img src="https://img.shields.io/badge/交互演示-浏览器即玩-ff6f86?style=for-the-badge&logo=safari&logoColor=white" alt="浏览器交互演示"/>
     </a>
     &nbsp;
-    <a href="#快速开始">
-      <img src="https://img.shields.io/badge/构建应用-MACOS_14%2B-2e2138?style=for-the-badge&logo=apple&logoColor=white" alt="构建 macOS 应用"/>
+    <a href="https://github.com/starrdye/pawpoint/releases/latest">
+      <img src="https://img.shields.io/badge/下载_v0.1-MACOS_14%2B-2e2138?style=for-the-badge&logo=apple&logoColor=white" alt="下载 Pawpoint v0.1 macOS 版"/>
     </a>
   </p>
 </div>
@@ -160,7 +160,9 @@ Pawpoint 自带一个**可独立打开的网页交互演示**（[`site/index.htm
 
 ## 🚀 快速开始
 
-**环境要求：** macOS 14（Sonoma）或更新版本，以及 Xcode Command Line Tools。无需下载任何依赖。
+**直接下载（已签名并通过 Apple 公证）：** 前往 [**GitHub Releases (v0.1)**](https://github.com/starrdye/pawpoint/releases/latest) 下载 **`Pawpoint-app.zip`**，解压后拖进“应用程序”文件夹即可正常打开。
+
+**或从源码构建：** macOS 14（Sonoma）或更新版本，以及 Xcode Command Line Tools。无需下载任何依赖。
 
 ```bash
 # 构建通用二进制 dist/Pawpoint.app (arm64 + x86_64)
