@@ -1,14 +1,9 @@
 <p align="right"><strong>🌐 Language / 语言：</strong> <a href="README.md">English</a> | <strong>简体中文</strong></p>
 
 <div align="center">
-  <img src="./icon/icon.png" alt="Pawpoint 应用图标" width="148"/>
+  <img src="./assets/banner.png" alt="Pawpoint — 让你家的猫追着 Mac 鼠标跑" width="100%"/>
 
-  <h1>🐾 Pawpoint</h1>
-
-  <p>
-    <strong>让你家的猫，追着你的 Mac 鼠标跑。</strong><br/>
-    上传 1–3 张照片，生成一只花色、体型、脾气都像你家猫的 3D 小跟班，安静住在菜单栏里。
-  </p>
+  <br/><br/>
 
   <p>
     <img src="https://img.shields.io/badge/macOS-14%2B-2e2138?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+"/>
@@ -19,12 +14,29 @@
   </p>
 
   <p>
+    上传 1–3 张照片，生成一只花色、体型、脾气都像你家猫的 3D 小跟班，安静住在 Mac 菜单栏里。<br/>
+    零外部依赖，免权限，不联网，只有一只很有脾气的小猫。
+  </p>
+
+  <p>
+    <a href="#在线演示">演示</a> ·
     <a href="#动态预览">动态预览</a> ·
     <a href="#它能做什么">功能亮点</a> ·
     <a href="#七种性格">七种性格</a> ·
     <a href="#快速开始">快速开始</a> ·
-    <a href="#隐私与续航">隐私与续航</a> ·
     <a href="#项目结构">项目结构</a>
+  </p>
+
+  <br/>
+
+  <p>
+    <a href="#在线演示">
+      <img src="https://img.shields.io/badge/交互演示-浏览器即玩-ff6f86?style=for-the-badge&logo=safari&logoColor=white" alt="浏览器交互演示"/>
+    </a>
+    &nbsp;
+    <a href="#快速开始">
+      <img src="https://img.shields.io/badge/构建应用-MACOS_14%2B-2e2138?style=for-the-badge&logo=apple&logoColor=white" alt="构建 macOS 应用"/>
+    </a>
   </p>
 </div>
 
@@ -43,9 +55,45 @@
 ## 🐱 动态预览
 
 <div align="center">
-  <img src="./assets/actions.png" alt="Pawpoint 猫咪追逐鼠标与敲小键盘动作演示" width="100%"/>
-  <p><sub>随和、爱玩、小猎手、胆小等不同性格的追扑动作，以及跟着你一起敲小键盘。</sub></p>
+  <table>
+    <tr>
+      <td align="center" width="33%">
+        <img src="./assets/demo-chase.gif" alt="爱玩银虎斑追逐并拍打鼠标" width="100%"/>
+        <br/><b>追逐与拍打</b><br/><sub>悄悄靠近、抬爪拍鼠标、抓住了抱住不放</sub>
+      </td>
+      <td align="center" width="33%">
+        <img src="./assets/demo-pet.gif" alt="英短蓝猫翻身打呼噜并冒爱心" width="100%"/>
+        <br/><b>摸头打呼噜</b><br/><sub>闭眼往手心顶，翻身露肚皮冒爱心</sub>
+      </td>
+      <td align="center" width="33%">
+        <img src="./assets/demo-type.gif" alt="奶牛猫在小键盘上跟着打字" width="100%"/>
+        <br/><b>陪你打字</b><br/><sub>你敲键盘，它也在小键盘上跟着敲</sub>
+      </td>
+    </tr>
+  </table>
+  <sub><i>以上动图均由 Pawpoint 自身的 WebGL 2 毛发与骨骼引擎直接渲染。</i></sub>
 </div>
+
+<details>
+<summary><b>展开查看不同性格的追扑与打字动作分镜</b></summary>
+<br/>
+<div align="center">
+  <img src="./assets/actions.png" alt="随和、爱玩、小猎手、胆小四种性格与打字动作分镜" width="100%"/>
+</div>
+</details>
+
+---
+
+## 🌐 在线演示
+
+Pawpoint 自带一个**可独立打开的网页交互演示**（[`site/index.html`](./site/index.html)），运行的是和 Mac 应用完全相同的 WebGL 2 小猫引擎——可以选猫、摸猫、滚动、打字，并体验全部 7 种性格：
+
+```bash
+# 一条命令打包并在浏览器打开
+./site.sh && open dist/site/index.html
+```
+
+> **部署提示：** `dist/site/` 是纯静态 HTML/CSS/JS，无任何后端依赖——仓库公开后可直接放到 **GitHub Pages**、**Cloudflare Pages** 或 **Vercel** 变成线上演示链接（例如 `pawpoint.tooboss.com`）。在 Mac 应用内，这一页同时也是首次启动的**使用指南**。
 
 ---
 
@@ -173,6 +221,8 @@ xcrun notarytool store-credentials pawpoint
 </details>
 
 <div align="center">
+  <br/>
+  <img src="./icon/icon.png" alt="Pawpoint icon" width="76"/>
   <br/>
   <sub>用 Swift、Vision、WebGL 2 和一点点猫脾气做成 🐾</sub>
 </div>
