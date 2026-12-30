@@ -20,11 +20,28 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 }
 struct SendableBox: @unchecked Sendable { let value: [String: Any]; init(_ v: [String: Any]) { value = v } }
 
-@MainActor func makeWebView(_ bridge: Bridge, frame: NSRect) -> WKWebView {
+/// Tells a page of this app which language to start in. Pages without this are the demo page on the web.
+@MainActor func tellLanguage(_ c: WKUserContentController, _ lang: String) {
+    c.removeAllUserScripts(); c.addUserScript(WKUserScript(source: "window.PAWPOINT = { lang: '\(lang)' }", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+}
+@MainActor func makeWebView(_ bridge: Bridge, frame: NSRect, fullSpeed: Bool = false, lang: String? = nil) -> WKWebView {
     let c = WKWebViewConfiguration()
     c.websiteDataStore = .nonPersistent()
+    c.mediaTypesRequiringUserActionForPlayback = []      // the cat may meow without a click, if sounds are on
     c.userContentController.addScriptMessageHandler(bridge, contentWorld: .page, name: "app")
+    if fullSpeed { drawAtFullRefreshRate(c.preferences) }
+    if let lang { tellLanguage(c.userContentController, lang) }
     return WKWebView(frame: frame, configuration: c)
+}
+/// Web views draw at 60 frames a second even on 120 Hz screens. This turns that cap off through a WebKit
+/// setting that is not public; if a future macOS removes it, the cat simply runs at 60.
+@MainActor func drawAtFullRefreshRate(_ p: WKPreferences) {
+    let list = NSSelectorFromString("_features"), set = NSSelectorFromString("_setEnabled:forFeature:")
+    guard let cls = WKPreferences.self as AnyObject as? NSObjectProtocol, cls.responds(to: list), p.responds(to: set),
+          let all = cls.perform(list)?.takeUnretainedValue() as? [NSObject],
+          let cap = all.first(where: { ($0.value(forKey: "key") as? String) == "PreferPageRenderingUpdatesNear60FPSEnabled" }) else { return }
+    typealias Setter = @convention(c) (NSObject, Selector, Bool, NSObject) -> Void
+    unsafeBitCast(p.method(for: set), to: Setter.self)(p, set, false, cap)
 }
 var webFolder: URL {
     if let r = Bundle.main.resourceURL?.appendingPathComponent("web"), FileManager.default.fileExists(atPath: r.path) { return r }
@@ -43,7 +60,7 @@ var webFolder: URL {
             if let p = ProcessInfo.processInfo.environment["SAVE_TO"] { try d.write(to: URL(fileURLWithPath: p)) }
             return "id" }
         bridge.handlers["read"] = { b in try Data(contentsOf: URL(fileURLWithPath: b["path"] as! String)).base64EncodedString() }
-        view = makeWebView(bridge, frame: NSRect(x: 0, y: 0, width: 1180, height: 780)); view.navigationDelegate = self
+        view = makeWebView(bridge, frame: NSRect(x: 0, y: 0, width: ProcessInfo.processInfo.environment["WIDTH"].flatMap { Double($0) } ?? 1180, height: 780), lang: ProcessInfo.processInfo.environment["APPLANG"]); view.navigationDelegate = self
         window = NSWindow(contentRect: view.frame, styleMask: [.borderless], backing: .buffered, defer: false)
         window.contentView = view; window.level = .floating; window.ignoresMouseEvents = true
         if ProcessInfo.processInfo.environment["SHOW"] != nil { window.orderFrontRegardless() }
