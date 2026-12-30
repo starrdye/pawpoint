@@ -30,7 +30,7 @@
   <br/>
 
   <p>
-    <a href="#在线演示">
+    <a href="https://tooboss.com/pawpoint/app/">
       <img src="https://img.shields.io/badge/交互演示-浏览器即玩-ff6f86?style=for-the-badge&logo=safari&logoColor=white" alt="浏览器交互演示"/>
     </a>
     &nbsp;
@@ -82,18 +82,27 @@
 </div>
 </details>
 
+### 真实照片 → 3D 模型
+
+<div align="center">
+  <img src="./assets/photo-to-3d.png" alt="CC0 真实胖橘白猫照片生成的 Pawpoint 3D 模型（正面、侧面、背面）" width="100%"/>
+  <p><sub>单张 <b>CC0</b> 开源照片（Wikimedia Commons <code>File:Fat Cat.JPG</code>，Tdwittt）实测直出：Vision 自动识别出 <b>胖瘦 1.80</b>（满级大胖）、橘白花色和圆润屁股轮廓。</sub></p>
+</div>
+
 ---
 
 ## 🌐 在线演示
 
 Pawpoint 自带一个**可独立打开的网页交互演示**（[`site/index.html`](./site/index.html)），运行的是和 Mac 应用完全相同的 WebGL 2 小猫引擎——可以选猫、摸猫、滚动、打字，并体验全部 7 种性格：
 
+**👉 [立即在线体验：tooboss.com/pawpoint/app/](https://tooboss.com/pawpoint/app/)**
+
 ```bash
-# 一条命令打包并在浏览器打开
+# 也可以一条命令在本地打包打开
 ./site.sh && open dist/site/index.html
 ```
 
-> **部署提示：** `dist/site/` 是纯静态 HTML/CSS/JS，无任何后端依赖——仓库公开后可直接放到 **GitHub Pages**、**Cloudflare Pages** 或 **Vercel** 变成线上演示链接（例如 `pawpoint.tooboss.com`）。在 Mac 应用内，这一页同时也是首次启动的**使用指南**。
+> 在 Mac 应用内，这一页同时也是首次启动的**使用指南**。
 
 ---
 

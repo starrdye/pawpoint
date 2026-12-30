@@ -30,7 +30,7 @@
   <br/>
 
   <p>
-    <a href="#live-demo">
+    <a href="https://tooboss.com/pawpoint/app/">
       <img src="https://img.shields.io/badge/PLAYABLE_DEMO-TRY_IN_BROWSER-ff6f86?style=for-the-badge&logo=safari&logoColor=white" alt="Interactive Web Demo"/>
     </a>
     &nbsp;
@@ -82,18 +82,27 @@ Most desktop pets give everyone the same pixel cat. **Pawpoint** builds *your* c
 </div>
 </details>
 
+### Real Photo → 3D Model
+
+<div align="center">
+  <img src="./assets/photo-to-3d.png" alt="CC0 real fat cat photo converted to a 3D Pawpoint model (front, side, back)" width="100%"/>
+  <p><sub>Actual output from a single <b>CC0</b> photo (<code>File:Fat Cat.JPG</code> by Tdwittt on Wikimedia Commons) — Vision automatically inferred <b>chub 1.80</b> (max chonk), ginger-and-white coat, and waddly rear silhouette.</sub></p>
+</div>
+
 ---
 
 ## 🌐 Live Demo
 
 Pawpoint includes a **standalone interactive web demo** ([`site/index.html`](./site/index.html)) that runs the exact same WebGL 2 cat engine in your browser — pick a cat, stroke it, scroll, type, and test all 7 personalities:
 
+**👉 [Try it live at tooboss.com/pawpoint/app/](https://tooboss.com/pawpoint/app/)**
+
 ```bash
-# Bundle and open locally in one command
+# Or bundle and open locally in one command
 ./site.sh && open dist/site/index.html
 ```
 
-> **Hosting note:** `dist/site/` is pure static HTML/CSS/JS with zero backend — drop it on **GitHub Pages** (once public), **Cloudflare Pages**, or **Vercel** to give this repo a live public URL (e.g. `pawpoint.tooboss.com`). Inside the Mac app, the same page doubles as the interactive **Guide (使用指南)**.
+> Inside the Mac app, the same page doubles as the interactive **Guide (使用指南)**.
 
 ---
 
