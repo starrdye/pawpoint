@@ -1,16 +1,18 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>Lookalike</title><link rel="stylesheet" href="studio.css">
-<header><h1>Lookalike</h1><p>Turn your cat into a cursor companion, or pick a ready-made one. Photos stay on this Mac.</p><div id="library" aria-label="My cats"></div></header>
+<!doctype html><html lang="zh-CN" class="wait"><meta charset="utf-8"><title>Pawpoint</title><link rel="stylesheet" href="studio.css">
+<header><h1>Pawpoint</h1><p>Turn your cat into a cursor companion, or pick a ready-made one. Photos stay on this Mac.</p><div id="library" aria-label="My cats"></div><button id="lang" type="button"></button></header>
 <main>
   <section id="left"><h2>1. Add photos</h2>
     <button id="drop"><strong>Choose photos</strong><span>or drop 1–3 here</span></button><input id="file" type="file" accept="image/*,.heic" multiple hidden>
-    <ul class="tips"><li>One clear photo of the face, looking at the camera</li><li>One from the side, showing body and tail</li><li>Good light, with only your cat in the shot</li></ul>
+    <ul class="tips"><li>One clear photo of the face, looking at the camera</li><li>One from the side, standing or sitting, with the whole body, feet and tail in the shot. Its build is read from this one</li><li>Good light, with only your cat in the shot</li></ul>
     <div id="photos"></div><ul id="notes" aria-live="polite"></ul>
     <h2 id="presetTitle">Or start with a ready-made cat</h2><div id="presets" role="group" aria-labelledby="presetTitle"></div></section>
   <section id="stage"><canvas id="view"></canvas><div id="empty"><p>Your cat will appear here</p></div><div id="working" hidden>Looking at your photos…</div>
-    <div id="moves" role="group" aria-label="Try a movement"></div><p class="hint" id="hint">Drag to turn your cat</p></section>
+    <div id="moves"><div id="basics" role="group" aria-label="How it reacts to you"></div><p id="own"></p><div id="habits" role="group" aria-label="What it does by itself"></div></div><p class="hint" id="hint">Drag to turn your cat</p></section>
   <section id="right"><h2>2. Adjust</h2><fieldset id="controls" disabled>
+    <div class="group"><h3><label for="persona">Personality</label></h3><select id="persona" aria-describedby="about"></select><p id="about" class="hint2"></p>
+      <label>Energy<input type="range" id="energy" min="-1" max="1" step="0.05" value="0" aria-describedby="energyAbout"></label><label class="check"><input type="checkbox" id="auto" checked> Set by its build and size</label><p id="energyAbout" class="hint2"></p></div>
     <div class="group"><h3>Eyes and nose</h3><label>Left eye<input type="color" id="eye"></label><label>Right eye<input type="color" id="eye2"></label><label>Nose<input type="color" id="nose"></label></div>
-    <div class="group" id="sliders"><h3>Shape</h3></div>
+    <div class="group" id="sliders"><h3>Build</h3><p id="build" class="hint2"></p></div>
     <div class="group"><h3>Body pattern</h3><select id="pattern"><option value="">Automatic</option><option value="plain">Plain</option><option value="patches">Patches</option><option value="stripes">Stripes</option></select><button id="shuffle">Try another guess</button></div>
     <div class="group"><h3>Fix the markings</h3><div class="row"><button id="paint" aria-pressed="false">Paint</button><input type="color" id="ink" value="#ffffff" aria-label="Paint colour"><button id="pickc" aria-pressed="false">Pick colour</button></div>
       <label>Brush<input type="range" id="brush" min="0.03" max="0.35" step="0.01" value="0.1"></label><label class="check"><input type="checkbox" id="mirror"> Paint both sides</label><button id="undo" disabled>Undo</button></div>
@@ -18,4 +20,4 @@
   <section id="finish"><h2>3. Finish</h2><label class="name">Name<input id="name" maxlength="30" placeholder="Mimi"></label><button id="save" class="primary" disabled>Put on my desktop</button><p id="status" role="status"></p></section>
 </main>
 <dialog id="mark"><h2>Show me the face</h2><p id="ask"></p><canvas id="markview"></canvas><form method="dialog"><button value="cancel">Skip this photo</button></form></dialog>
-<script src="model.js"></script><script src="render.js"></script><script src="motion.js"></script><script src="coat.js"></script><script src="brain.js"></script><script src="presets.js"></script><script src="studio.js"></script></html>
+<script src="lang.js"></script><script src="model.js"></script><script src="render.js"></script><script src="motion.js"></script><script src="persona.js"></script><script src="coat.js"></script><script src="build.js"></script><script src="brain.js"></script><script src="presets.js"></script><script src="studio.js"></script></html>
