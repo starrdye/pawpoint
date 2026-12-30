@@ -11,6 +11,7 @@
     <img src="https://img.shields.io/badge/WebGL%202-Zero%20Deps-ffd6de?style=flat-square" alt="WebGL 2 Zero Dependencies"/>
     <img src="https://img.shields.io/badge/Privacy-100%25%20On--Device-a7e3c5?style=flat-square" alt="100% On-Device"/>
     <img src="https://img.shields.io/badge/EN%20%7C%20中文-Bilingual-e6d9ff?style=flat-square" alt="Bilingual EN/ZH"/>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-a7e3c5?style=flat-square" alt="MIT License"/></a>
   </p>
 
   <p>

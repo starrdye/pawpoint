@@ -11,6 +11,7 @@
     <img src="https://img.shields.io/badge/WebGL%202-零外部依赖-ffd6de?style=flat-square" alt="WebGL 2 零外部依赖"/>
     <img src="https://img.shields.io/badge/隐私-100%25%20本地处理-a7e3c5?style=flat-square" alt="100% 本地处理"/>
     <img src="https://img.shields.io/badge/EN%20%7C%20中文-双语支持-e6d9ff?style=flat-square" alt="双语支持"/>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-a7e3c5?style=flat-square" alt="MIT License"/></a>
   </p>
 
   <p>
